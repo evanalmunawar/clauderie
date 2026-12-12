@@ -1,6 +1,12 @@
-# clauderie
+<p align="center">
+  <img src=".claude-plugin/icon.png" alt="clauderie logo" width="120" />
+</p>
 
-![Validate skills](https://github.com/evanalmunawar/clauderie/actions/workflows/validate-skills.yml/badge.svg)
+<h1 align="center">clauderie</h1>
+
+<p align="center">
+  <img src="https://github.com/evanalmunawar/clauderie/actions/workflows/validate-skills.yml/badge.svg" alt="Validate skills" />
+</p>
 
 Kumpulan **skill** untuk Claude — tempat nyimpen dan ngembangin skill lintas topik, bukan cuma satu arah. Dimulai dari skill-skill desain frontend: bikin desain baru yang catchy/tidak generik, revisi elemen spesifik lewat varian interaktif, dan bikin produk turunan yang "sekeluarga" dengan desain induk yang sudah ada.
 
