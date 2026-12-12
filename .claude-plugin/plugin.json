@@ -6,5 +6,8 @@
     "name": "Evan Almunawar"
   },
   "keywords": ["skills", "frontend", "design"],
-  "skills": "./skills"
+  "skills": "./skills",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/evanalmunawar/clauderie#readme",
+  "supportUrl": "https://github.com/evanalmunawar/clauderie/issues"
 }
