@@ -10,6 +10,11 @@ chibi (rotasi, lompat)
 ```
 Kepala sengaja di luar `torso` supaya tidak ikut melar.
 
+## Tubuh dasar
+- Fungsi `tubuhKaki(g)` dan grup `arms` di inti. Lutut di `lututY()` = (hip + .13) / 2, siku di y -0.3 pada grup lengan. Skill aksi menekuk di titik yang sama.
+- Radius tubuh harus lebih kecil dari baju: paha ≤ .17, lengan ≤ .14, badan ≤ .38.
+- Lengan baju dipasang lewat `swap('lengan0' | 'lengan1')`; kaki dan celana lewat `swap('kaki')`.
+
 ## Proporsi
 | Umur | hip | ty | w | h | mata |
 |---|---|---|---|---|---|

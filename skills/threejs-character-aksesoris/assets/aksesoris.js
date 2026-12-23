@@ -21,6 +21,7 @@ function buatAksesoris({dasi:wDasi='#2f4a7a',jam:wJam='#3a2a24',jepit:wJepit='#f
     slot.baju.traverse(o=>{if(o.isMesh&&(o.userData.kancing||(me.outfit==='Kemeja'&&o.geometry.parameters?.radius===.035)))o.visible=false;});
     const kain=salin(slot.baju,o=>!o.userData.luar&&(o.geometry.type==='LatheGeometry'||(o.geometry.parameters?.radius??0)>=.1));
     const depan=(x,y)=>{ray.set(V(x,y,3),V(0,0,-1));return ray.intersectObjects(kain,false)[0]?.point.z??0;};
+    if(!kain.length)return; // dasi butuh baju
     const atas=1.49,bawah=.92,n=30,k=8,pos=[],idx=[];
     const lebar=t=>t<.86?.045+.05*(t/.86):.095*(1-t)/.14+.002; // melebar lalu runcing
     for(let i=0;i<=n;i++){const t=i/n,y=atas+(bawah-atas)*t,w=lebar(t);
@@ -37,7 +38,11 @@ function buatAksesoris({dasi:wDasi='#2f4a7a',jam:wJam='#3a2a24',jepit:wJepit='#f
 
   function jam(){
     const g=grup(arms[1]); // tangan kiri karakter; ikut saat melambai
-    const y=-.40,r=.155;   // tepat di atas bola tangan, radius lengan .15
+    const y=-.40; // tepat di atas bola tangan; lingkar tali diukur dari lengan atau lengan baju
+    arms[1].updateMatrixWorld(true);
+    ray.set(V(1,y,0),V(-1,0,0));ray.ray.applyMatrix4(arms[1].matrixWorld);
+    const kena=ray.intersectObjects(arms[1].children.filter(o=>o!==g),true)[0],
+      r=(kena?Math.abs(arms[1].worldToLocal(kena.point.clone()).x):.12)+.008;
     mesh(new THREE.CylinderGeometry(r,r,.075,40,1,true),A.jam,g,0,y,0);
     for(const d of[-.0375,.0375])mesh(new THREE.TorusGeometry(r,.007,8,40),A.jam,g,0,y+d,0).rotation.x=Math.PI/2;
     const dial=new THREE.Group();g.add(dial);

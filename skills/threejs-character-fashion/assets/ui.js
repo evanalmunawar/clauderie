@@ -30,7 +30,8 @@ for(const[label,m,warna]of[['Warna bawahan','bawah',['#2f3a5a','#8a7456','#2b263
 }
 // berjalan sesudah tombol mana pun, karena shape() bawaan membangun ulang baju
 panel.addEventListener('click',e=>{
-  if(e.target.textContent.includes('Acak'))paket(any(Object.keys(PAKET).filter(n=>PAKET[n].g==='U'||(PAKET[n].g==='L')===me.male)));
+  if(e.target.dataset.aksi)return; // tombol aksi tidak mengubah baju
+  if(e.target.textContent.includes('Acak'))paket(any(Object.keys(PAKET).filter(n=>n!=='Polos'&&(PAKET[n].g==='U'||(PAKET[n].g==='L')===me.male))));
   if(typeof aks!=='undefined')aks.lepas();
   fashion.pasang(gaya);tandai();
 });

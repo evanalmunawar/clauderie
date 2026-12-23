@@ -75,35 +75,38 @@ const laugh=mesh(new THREE.CircleGeometry(.15,24,Math.PI,Math.PI),M.mouth,mouth,
 // badan: pinggul > torso (diskala) > isi, supaya proporsi bisa berubah
 const hips=new THREE.Group(),torso=new THREE.Group(),inner=new THREE.Group(),legs=new THREE.Group();
 chibi.add(hips,legs);hips.add(torso,head);torso.add(inner);inner.position.y=-.55;
+// ---- tubuh dasar: manekin polos (badan, leher, lengan bersiku, kaki berlutut, tangan, telapak) ----
+// ruas tungkai: daftar [radius, y] dari bawah ke atas
+const ruas=(pts,m,p,x=0)=>{const o=lathe(pts,m,p);o.position.x=x;return o;};
+lathe([[0,.5],[.3,.53],[.38,.68],[.31,.98],[.36,1.28],[.33,1.45],[.2,1.54],[0,1.56]],M.skin,inner); // badan
+lathe([[.17,1.45],[.15,1.58],[.16,1.76]],M.skin,inner); // leher
 const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.48,1.3,0);a.rotation.z=s*.5;inner.add(a);
-  cap(.15,.35,M.cloth,a,0,-.25,0);ball(.16,M.skin,a,0,-.6,0);return a;});
+  ball(.14,M.skin,a,0,0,0);                                   // bahu
+  ruas([[.105,-.3],[.125,-.18],[.14,0]],M.skin,a);            // lengan atas
+  ball(.108,M.skin,a,0,-.3,0);                                // siku
+  ruas([[.095,-.5],[.122,-.36],[.105,-.3]],M.skin,a);         // lengan bawah
+  ball(.155,M.skin,a,0,-.6,0,[.95,1.05,.85]);                 // tangan
+  ball(.065,M.skin,a,-s*.1,-.56,.08);                         // jempol
+  return a;});
+const lututY=()=>(A.hip+.13)/2;
+function tubuhKaki(g){for(const s of[-1,1]){const x=s*.24*W,l=lututY(),p=A.hip,t=l-.13;
+  ball(.17,M.skin,g,x,p,0);
+  ruas([[.118,l],[.15,l+(p-l)*.4],[.17,p]],M.skin,g,x);      // paha
+  ball(.128,M.skin,g,x,l,.012);                              // lutut
+  ruas([[.082,.13],[.098,.13+t*.25],[.14,.13+t*.68],[.118,l]],M.skin,g,x); // betis
+  ball(.18,M.skin,g,x,.11,.08,[.85,.6,1.3]);                 // telapak
+}}
 const AGE={Anak:{hip:.55,ty:1,w:1,h:1,eye:1},Remaja:{hip:.95,ty:1.22,w:1.02,h:.8,eye:.9},
   Dewasa:{hip:1.3,ty:1.45,w:1.1,h:.7,eye:.78},Lansia:{hip:1.15,ty:1.35,w:1.14,h:.7,eye:.7}};
-const me={age:'Anak',male:false,outfit:'Gamis'};
+const me={age:'Anak',male:false,outfit:'Polos'};
 let A=AGE.Anak,W=1;
 const slot={};
 function swap(name,parent,build){
   if(slot[name]){slot[name].traverse(o=>o.geometry?.dispose());slot[name].removeFromParent();}
   const g=slot[name]=new THREE.Group();parent.add(g);build?.(g);
 }
-const outfits={
-  Dress:g=>lathe([[0,.55],[.82,.6],[.7,.8],[.42,1.25],[.34,1.55],[0,1.6]],M.cloth,g),
-  Gamis:g=>{const y=.55-(A.hip-.2)/A.ty;lathe([[0,y],[.8,y+.02],[.66,.6],[.45,1.25],[.36,1.55],[0,1.6]],M.cloth,g);},
-  Kaos:g=>{lathe([[0,.82],[.5,.85],[.52,1.2],[.38,1.52],[0,1.6]],M.cloth,g);
-    lathe([[0,.5],[.42,.55],[.5,.9],[0,.95]],M.pants,g);},
-  Kemeja:g=>{lathe([[0,.75],[.5,.78],[.47,1.2],[.39,1.52],[0,1.6]],M.cloth,g);
-    lathe([[0,.5],[.42,.55],[.5,.82],[0,.85]],M.pants,g);
-    for(const y of[.95,1.15,1.35])ball(.035,M.white,g,0,y,.5-(y-.95)*.2);
-    for(const s of[-1,1])cap(.05,.14,M.white,g,s*.13,1.48,.35).rotation.z=s*1;},
-  Koko:g=>{lathe([[0,.35],[.58,.38],[.48,1],[.38,1.52],[0,1.6]],M.cloth,g);
-    cap(.03,.6,M.acc,g,0,1.15,.48).rotation.x=-.18;torus(.33,.04,M.acc,g,0,1.53,0).rotation.x=Math.PI/2;},
-  Jas:g=>{lathe([[0,.65],[.54,.68],[.5,1.2],[.42,1.52],[0,1.6]],M.cloth,g);
-    lathe([[0,.5],[.42,.55],[.48,.75],[0,.78]],M.pants,g);
-    ball(.16,M.white,g,0,1.35,.39,[.8,1.5,.5]);cap(.045,.25,M.acc,g,0,1.28,.49).rotation.x=-.2;},
-  Overall:g=>{lathe([[0,.9],[.48,.95],[.45,1.3],[.36,1.52],[0,1.6]],M.white,g);
-    lathe([[0,.5],[.42,.55],[.54,.95],[.51,1.12],[0,1.13]],M.acc,g);
-    for(const s of[-1,1])cap(.055,.35,M.acc,g,s*.22,1.28,.42).rotation.x=-.3;}
-};
+const outfits={Polos:null}; // baju ditambahkan skill threejs-character-fashion
+// PAKAIAN
 // bahan kerudung: jubah bahu yang menyambung dari bawah dagu
 const cape=(g,len,w)=>lathe([[w,-len],[w*.96,-len+.18],[(w+.9)/2,-(len+.85)/2],[.93,-.82],[.86,-.62]],M.acc,g).scale.z=.84;
 function hood(g){const a=.9,t=.1,r=1.09;shell(r,a,t,M.acc,g);
@@ -280,12 +283,15 @@ const aged=g=>{for(const s of[-1,1]){
 function shape(){
   A=AGE[me.age];W=A.w*(me.male?1.12:1);
   M.blush.visible=!me.male||me.age==='Anak';
-  hips.position.y=A.hip;head.scale.setScalar(A.h);head.position.y=1.05*A.ty+.76*A.h;
+  hips.position.y=A.hip;head.scale.setScalar(A.h);head.position.y=1.05*A.ty+.76*A.h+.07;
   arms.forEach((a,i)=>a.scale.set(1,me.male?1.08:1,1));
   for(const e of eyes)e.g.scale.setScalar(A.eye*(me.male?.9:1));
   const pant=me.male||['Kaos','Kemeja','Jas'].includes(me.outfit);
-  swap('kaki',legs,g=>{for(const s of[-1,1]){const x=s*.24*W;
-    cap(.17,Math.max(.05,A.hip-.3),pant?M.pants:M.skin,g,x,(A.hip+.15)/2,0);ball(.22,M.dark,g,x,.13,.08,[1,.65,1.35]);}});
+  const pakaian=me.outfit!=='Polos';
+  swap('kaki',legs,g=>{tubuhKaki(g);if(pakaian)for(const s of[-1,1]){const x=s*.24*W,l=lututY();
+    if(pant)ruas([[.15,.2],[.175,l-.1],[.165,l],[.195,A.hip+.08]],M.pants,g,x);
+    ball(.22,M.dark,g,x,.13,.08,[1,.65,1.35]);}});
+  arms.forEach((a,i)=>swap('lengan'+i,a,pakaian?g=>cap(.15,.35,M.cloth,g,0,-.25,0):null));
   swap('baju',inner,outfits[me.outfit]);
   swap('telinga',head,me.male?g=>{for(const e of[-1,1])ball(.19,M.skin,g,e*1.07,-.16,0,[.6,1,.8]);}:null);
   swap('usia',head,me.age==='Lansia'?aged:null);
@@ -313,7 +319,7 @@ row('Umur',Object.keys(AGE),n=>{const was=me.age;me.age=n;shape();byGender();
   if((n==='Lansia')!==(was==='Lansia'))panel.querySelectorAll('[data-k="Rambut"] button')[n==='Lansia'?4:0]?.click();},0);
 row('Gender',['Perempuan','Laki-laki'],n=>{me.male=n==='Laki-laki';shape();byGender();},0);
 row('Kepala',Object.keys(headwear),n=>{me.hair=n;swap('kepala',head,headwear[n]);},Object.keys(headwear).indexOf('Hijab biasa'));
-row('Baju',Object.keys(outfits),n=>{me.outfit=n;shape();},1);
+row('Baju',Object.keys(outfits),n=>{me.outfit=n;shape();},Math.max(0,Object.keys(outfits).indexOf('Gamis')));
 row('Topi',Object.keys(hats),n=>{hatOn=!['Tanpa','Pita'].includes(n);swap('topi',head,hats[n]);
   if(me.hair)swap('kepala',head,headwear[me.hair]);},0);
 row('Kumis',Object.keys(beards),n=>swap('kumis',head,beards[n]),0);
@@ -336,7 +342,7 @@ const NPC={
   'Kakek':['Lansia','Laki-laki','Botak depan','Koko','Peci','Janggut','Bulat',4,3,4]};
 const keys=['Umur','Gender','Kepala','Baju','Topi','Kumis','Kacamata','Warna baju','Warna aksen','Rambut'];
 const pick=(k,v)=>{const b=[...panel.querySelector(`[data-k="${k}"]`).querySelectorAll('button')];
-  (typeof v==='number'?b[v]:b.find(x=>x.textContent===v)).click();};
+  (typeof v==='number'?b[v]:b.find(x=>x.textContent===v))?.click();};
 row('NPC',Object.keys(NPC),n=>NPC[n].forEach((v,i)=>pick(keys[i],v)),2);
 panel.prepend(panel.lastChild);
 const any=a=>a[Math.random()*a.length|0];

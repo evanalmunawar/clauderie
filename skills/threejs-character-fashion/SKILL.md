@@ -15,6 +15,7 @@ Pelengkap `threejs-character` (harus terpasang bersebelahan). Dasi, jam, dan jep
 
 ## Menambah model
 
+- Gamis, Dress, Overall, dan baju bawaan lain ada di `assets/dasar.js`; tubuhnya milik `threejs-character`.
 - Data di `assets/fashion.js`: `atasan`, `bawahan`, `outer`, `sepatu`, `kepala`, `PAKET`. Model baru = satu entri.
 - Lapisan radius badan: atasan ≤ .55, outer ≥ .57. Outer terbuka di depan (`celah`) supaya atasan dan dasi terlihat.
 - Lengan outer berhenti di atas pergelangan supaya jam tidak tertelan.

@@ -10,6 +10,7 @@ function buatFashion(){
   const krah=(g,m)=>{for(const s of[-1,1])cap(.045,.13,m,g,s*.13,1.49,.36).rotation.z=s;};
   const dasar=[[0,.78],[.5,.8],[.5,1.2],[.39,1.52],[0,1.6]];
   const atasan={
+    'Polos':null,
     'Kaos':{lengan:'pendek',buat:g=>{badan(g,dasar,M.cloth);torus(.25,.03,M.cloth,g,0,1.565,0).rotation.x=Math.PI/2;}},
     'Kemeja':{lengan:'panjang',buat:g=>{badan(g,dasar,M.cloth);krah(g,F.putih);kancing(g);}},
     'Kemeja pendek':{lengan:'pendek',buat:g=>{badan(g,dasar,M.cloth);krah(g,M.cloth);kancing(g);}},
@@ -32,6 +33,7 @@ function buatFashion(){
   const rok=(g,bawahY,lebar)=>badan(g,[[0,bawahY+.02],[lebar,bawahY],[.47,.86],[0,.9]],F.bawah);
   // kaki: bahan celana menutup sampai 'ujung' (tinggi dunia); null = kaki telanjang
   const bawahan={
+    'Polos':null,
     'Celana panjang':{ujung:.2,r:.18,buat:g=>pinggang(g,F.bawah)},
     'Celana pendek':{ujung:'lutut',r:.2,buat:g=>pinggang(g,F.bawah)},
     'Kulot':{ujung:.24,r:.23,buat:g=>pinggang(g,F.bawah)},
@@ -60,6 +62,7 @@ function buatFashion(){
   const sol=(g,x,m=F.sol,t=.06)=>{const o=mesh(new THREE.CylinderGeometry(.2,.21,t,28),m,g,x,t/2-.01,.09);o.scale.z=1.4;};
   const upper=(g,x,m,s=[.98,.68,1.36])=>ball(.21,m,g,x,.14,.09,s);
   const sepatu={
+    'Polos':null,
     'Sneakers':(g,x)=>{sol(g,x,F.putih,.09);upper(g,x,F.sepatu);for(const z of[.2,.27])cap(.012,.12,F.sol,g,x,.27-(z-.2)*.6,z).rotation.z=Math.PI/2;},
     'Pantofel':(g,x)=>{sol(g,x,F.sol,.05);upper(g,x,F.sepatu,[.95,.6,1.42]);},
     'Boots':(g,x)=>{sol(g,x,F.sol,.08);upper(g,x,F.sepatu);mesh(new THREE.CylinderGeometry(.2,.19,.3,28),F.sepatu,g,x,.32,0);},
@@ -71,35 +74,33 @@ function buatFashion(){
   const kepala={'Bulat':[1,1,1],'Oval':[.93,1.07,.96],'Tembem':[1.1,.94,1.03],'Mungil':[.9,.9,.9],'Besar':[1.12,1.12,1.12]};
 
   function kaki(b,alas){
-    swap('kaki',legs,g=>{for(const s of[-1,1]){const x=kakiX(s);
-      cap(.165,Math.max(.05,A.hip-.3),M.skin,g,x,(A.hip+.15)/2,0);
-      if(b&&b.ujung!==null){const u=b.ujung==='lutut'?A.hip*.62:b.ujung,t=Math.max(.08,A.hip+.08-u);
-        mesh(new THREE.CylinderGeometry(.19,b.r,t,28),F.bawah,g,x,u+t/2,0);
+    swap('kaki',legs,g=>{tubuhKaki(g);for(const s of[-1,1]){const x=kakiX(s),l=lututY();
+      if(b&&b.ujung!==null){const u=b.ujung==='lutut'?l+.13:b.ujung,atasKaki=A.hip+.08;
+        const profil=u<l-.1?[[b.r,u],[Math.max(.17,b.r-.015),l-.09],[Math.max(.162,b.r-.03),l],[.195,atasKaki]]:[[b.r,u],[.195,atasKaki]];
+        ruas(profil,F.bawah,g,x);
         if(b.manset)torus(.17,.035,F.bawah,g,x,u,0).rotation.x=Math.PI/2;}
-      sepatu[alas](g,x);}});
+      if(sepatu[alas])sepatu[alas](g,x);}});
   }
   function lengan(jenis,o){
-    arms.forEach((a,i)=>{
-      a.children[0].visible=false; // lengan bawaan diganti
-      swap('lengan'+i,a,g=>{
-        if(jenis==='pendek'){cap(.14,.35,M.skin,g,0,-.25,0);cap(.165,.14,M.cloth,g,0,-.08,0);}
-        else cap(.15,.35,M.cloth,g,0,-.25,0);
-        if(o?.lengan){ // berhenti di atas pergelangan supaya jam tetap terlihat
-          ball(.175,F.luar,g,0,-.02,0);mesh(new THREE.CylinderGeometry(.175,.165,.33,28,1,true),F.luar,g,0,-.18,0);}
-      });
-    });
+    arms.forEach((a,i)=>swap('lengan'+i,a,g=>{ // lengan kulit sudah ada di tubuh induk, ini lapisan bajunya
+      if(jenis==='pendek')cap(.165,.14,M.cloth,g,0,-.08,0);
+      else if(jenis)cap(.15,.35,M.cloth,g,0,-.25,0);
+      if(o?.lengan){ // berhenti di atas pergelangan supaya jam tetap terlihat
+        ball(.175,F.luar,g,0,-.02,0);mesh(new THREE.CylinderGeometry(.175,.165,.33,28,1,true),F.luar,g,0,-.18,0);}
+    }));
   }
   return{material:F,daftar:{atasan,bawahan,outer,sepatu,kepala},
     // panggil lagi setiap umur atau gender berubah (sesudah shape())
     pasang({atas='Kaos',bawah='Celana panjang',luar='Tanpa',alas='Sneakers',bentuk='Bulat'}={}){
       const a=atasan[atas],o=outer[luar];
-      swap('baju',inner,g=>{a.buat(g);if(!a.terusan)bawahan[bawah].buat(g);if(o)pakaiOuter(g,o,a.terusan);});
-      lengan(a.lengan,o);kaki(a.terusan?null:bawahan[bawah],alas);
-      const[x,y,z]=kepala[bentuk];head.scale.set(A.h*x,A.h*y,A.h*z);head.position.y=1.05*A.ty+.76*A.h+(y-1)*A.h*.8;
+      swap('baju',inner,g=>{a?.buat(g);if(!a?.terusan)bawahan[bawah]?.buat(g);if(o)pakaiOuter(g,o,a?.terusan);});
+      lengan(a?.lengan,o);kaki(a?.terusan?null:bawahan[bawah],alas);
+      const[x,y,z]=kepala[bentuk];head.scale.set(A.h*x,A.h*y,A.h*z);head.position.y=1.05*A.ty+.76*A.h+.07+(y-1)*A.h*.8;
     }};
 }
 // Paket siap pakai. warna: [atasan, bawahan, outer, sepatu]. Setelah dipilih, tiap bagian tetap bisa diganti.
 const PAKET={
+  'Polos':{g:'U',atas:'Polos',bawah:'Polos',luar:'Tanpa',alas:'Polos',warna:['#e86a92','#2f3a5a','#b5653b','#f2f2f2']},
   'Kasual':{g:'L',atas:'Kaos',bawah:'Celana pendek',luar:'Tanpa',alas:'Sneakers',warna:['#3f9d8f','#8a7456','#40455a','#f2f2f2']},
   'Jalan-jalan':{g:'L',atas:'Kaos',bawah:'Celana panjang',luar:'Jaket',alas:'Boots',warna:['#f2ece0','#3b5378','#6b7a4f','#7a4a2e']},
   'Kantor pria':{g:'L',atas:'Kemeja',bawah:'Celana panjang',luar:'Blazer',alas:'Pantofel',warna:['#dfe8f5','#2d3142','#2d3142','#2b1d18'],aks:{dasi:true,jam:true}},

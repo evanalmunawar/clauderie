@@ -43,6 +43,7 @@ if fsn.exists():
     [M.cloth, f.material.bawah, f.material.luar, f.material.sepatu].forEach((m, i) => m.color.set(warna[i])); }
   f.pasang(g); }
 '''
+    js = js.replace('// PAKAIAN', (fsn.parent / 'dasar.js').read_text(encoding='utf-8'), 1)
     js = js.replace(tanda, fsn.read_text(encoding='utf-8') + pasang + tanda, 1)
 # aksi opsional: dipasang paling akhir, sesudah baju dan aksesori jadi
 act = Path(__file__).resolve().parents[2] / 'threejs-character-action/assets/action.js'

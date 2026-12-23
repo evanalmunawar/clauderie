@@ -25,13 +25,15 @@ function buatAksi(){
     return g.clone();
   }
   function lepas(){
-    for(const d of daftar){d.o.geometry.dispose();d.o.geometry=d.asli;}
+    for(const d of daftar.slice().reverse()){d.o.geometry.dispose();d.o.geometry=d.asli;}
     daftar=[];kunci='';
   }
   // panggil setelah baju, sepatu, umur, atau aksesori berubah (dan lepas() sebelumnya)
   function segarkan(){
     lepas();
-    const ambil=(akar,ruang,jenis,i)=>akar.traverse(o=>{if(!o.isMesh)return;
+    const diLengan=o=>{for(;o;o=o.parent)if(arms.includes(o))return true;return false;};
+    // lengan ada di dalam inner: tiap mesh hanya boleh diambil sekali
+    const ambil=(akar,ruang,jenis,i)=>akar.traverse(o=>{if(!o.isMesh||(jenis!=='lengan'&&diLengan(o)))return;
       const m=new THREE.Matrix4();for(let q=o;q!==ruang;q=q.parent){q.updateMatrix();m.premultiply(q.matrix);}
       const asli=o.geometry;o.geometry=padatkan(asli);
       daftar.push({o,asli,m,balik:m.clone().invert(),diam:o.geometry.attributes.position.array.slice(),jenis,i});});
@@ -92,7 +94,7 @@ function buatAksi(){
     'Lompat':t=>{const c=t%1.3,udara=c>.3&&c<.95?sin((c-.3)/.65*Math.PI):0;
       if(!udara)return urut(c<.3?c:c-.95,[[0,P({})],[.17,jongkok()],[.3,P({})]]);
       return P({y:udara*1.1,bukaKi:.5+udara*1.6,bukaKa:.5+udara*1.6,lututKi:udara*.8,lututKa:udara*.8,pahaKi:udara*.35,pahaKa:udara*.35,wajah:'Senang'});},
-    'Jalan':t=>langkah(t,6,.45,.7,.25,.03,.05),
+    'Jalan':t=>langkah(t,6,.45,.95,.25,.03,.05),
     'Lari':t=>langkah(t,11,.95,1.5,1.5,.25,.16),
     'Nangis':t=>P({lenganKi:1.9,lenganKa:1.9,sikuKi:1.35,sikuKa:1.35,bukaKi:.05,bukaKa:.05,kepalaX:.22+sin(t*14)*.025,
       kepalaZ:sin(t*2)*.08,y:Math.abs(sin(t*7))*.02,wajah:'Nangis'}),

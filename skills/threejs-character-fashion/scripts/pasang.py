@@ -12,7 +12,8 @@ else:
     html, tanda = (S / 'threejs-character/assets/chibi-wardrobe.html').read_text(encoding='utf-8'), '// GERAK'
 js = (S / 'threejs-character-fashion/assets/fashion.js').read_text(encoding='utf-8')
 ui = (S / 'threejs-character-fashion/assets/ui.js').read_text(encoding='utf-8')
-for t in ('// UI', tanda):
+dasar = (S / 'threejs-character-fashion/assets/dasar.js').read_text(encoding='utf-8')
+for t in ('// PAKAIAN', '// UI', tanda):
     if t not in html: sys.exit(f'penanda "{t}" tidak ada')
-html = html.replace('// UI', js + '\n// UI', 1).replace(tanda, ui + tanda, 1)
+html = html.replace('// PAKAIAN', dasar, 1).replace('// UI', js + '\n// UI', 1).replace(tanda, ui + tanda, 1)
 out.write_text(html, encoding='utf-8')

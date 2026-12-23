@@ -28,4 +28,6 @@ Pelengkap `threejs-character` (harus terpasang bersebelahan).
 
 ## Cek
 
+Uji di halaman langsung dengan **mengklik** tombol aksi lalu lihat dari samping; `setel()` saja tidak membuktikan mode langsung jalan.
+
 Tiap gerakan di umur Anak dan Dewasa, dengan celana dan rok panjang, dilihat di tengah dan akhir gerakan. Kalau tidak bisa merender, bilang belum diverifikasi.

@@ -1,11 +1,15 @@
 ---
 name: threejs-character
-description: Membuat karakter 3D bergaya chibi/mainan dengan three.js dari bentuk dasar tanpa file model — varian umur dan gender, rambut, kerudung, topi, kacamata, baju, ekspresi, animasi, dan preset NPC. Pakai setiap kali diminta membuat karakter, avatar, maskot, NPC, atau karakter yang bisa didandani, walau user tidak menyebut "three.js".
+description: Induk karakter 3D chibi/mainan three.js dari bentuk dasar tanpa file model — tubuh manekin polos berlutut dan bersiku, varian umur dan gender, mata, mulut, rambut, kerudung, topi, kacamata, ekspresi, dan preset NPC. Pakai setiap kali diminta membuat karakter, avatar, maskot, atau NPC, walau user tidak menyebut "three.js".
 ---
 
 # Karakter three.js
 
 Gaya: vinyl toy. Kepala bulat, badan sederhana, warna rata, wajah kecil di bagian depan. Semua dari geometry bawaan.
+
+## Pembagian
+
+Skill ini induknya: **tubuh** manekin polos (kepala, leher, badan, bahu, lengan bersiku, tangan, kaki berlutut, telapak), mata, mulut, dan rambut. Tubuhnya tanpa detail anatomi. Baju ada di `threejs-character-fashion`; tanpa skill itu karakter tampil polos.
 
 ## Alur
 
