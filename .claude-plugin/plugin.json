@@ -1,11 +1,18 @@
 {
   "name": "clauderie",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Kumpulan skill Claude lintas topik — dimulai dari desain frontend (desain catchy, revisi elemen spesifik, desain turunan/design family), akan terus bertambah.",
   "author": {
     "name": "Evan Almunawar"
   },
-  "keywords": ["skills", "frontend", "design"],
+  "keywords": [
+    "skills",
+    "frontend",
+    "design",
+    "threejs",
+    "3d",
+    "motion"
+  ],
   "skills": "./skills",
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/evanalmunawar/clauderie#readme",
