@@ -1,7 +1,8 @@
 // Aksesori yang menempel ke permukaan. Disisipkan ke inti chibi-wardrobe.html (butuh THREE, slot, M, inner, arms, head).
-function buatAksesoris({dasi:wDasi='#2f4a7a',jam:wJam='#3a2a24',jepit:wJepit='#ffd166'}={}){
+function buatAksesoris({dasi:wDasi='#2f4a7a',jam:wJam='#3a2a24',jepit:wJepit='#ffd166',tas:wTas='#3f7fb5'}={}){
   const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.55,side:2,...o});
   const A={dasi:std(wDasi),jam:std(wJam),jepit:std(wJepit,{roughness:.3,metalness:.35}),
+    tas:std(wTas,{roughness:.8}),tasAksen:std('#24456b'),roti:std('#d89a52'),daun:std('#5fa052'),apel:std('#d9443f'),
     logam:std('#d8dbe0',{roughness:.3,metalness:.6}),muka:std('#fbfaf6'),jarum:std('#222')};
   const aktif=[],ray=new THREE.Raycaster();
   const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -75,13 +76,16 @@ function buatAksesoris({dasi:wDasi='#2f4a7a',jam:wJam='#3a2a24',jepit:wJepit='#f
     for(const p of[jalur[0],jalur[8]])ball(.034,A.jepit,g,p.x,p.y,p.z);
   }
 
-  const daftar={dasi,jam,jepit};
+// TAS
+  const daftar={dasi,jam,jepit,tas:n=>TAS[n]?.()};
+  const warnaTas=c=>{A.tas.color.set(c);A.tasAksen.color.set(c).multiplyScalar(.55);};
+  warnaTas(wTas);
   function lepas(){
     for(const g of aktif.splice(0)){g.traverse(o=>o.geometry?.dispose());g.removeFromParent();}
     for(const s of[slot.baju,slot.kepala])s?.traverse(o=>{if(o.isMesh)o.visible=true;});
   }
-  return{material:A,lepas,
+  return{material:A,lepas,warnaTas,daftarTas:Object.keys(TAS),
     // panggil lagi setiap baju, kepala, topi, atau umur berubah
-    pasang(pilih){lepas();for(const k in daftar)if(pilih[k])daftar[k]();},
+    pasang(pilih){lepas();if(pilih.warnaTas)warnaTas(pilih.warnaTas);for(const k in daftar)if(pilih[k])daftar[k](pilih[k]);},
     dispose(){lepas();Object.values(A).forEach(m=>m.dispose());}};
 }

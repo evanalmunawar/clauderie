@@ -1,6 +1,6 @@
 ---
 name: threejs-character-aksesoris
-description: Aksesori luar untuk karakter chibi three.js yang menempel rapi dan tidak ngambang — kacamata (10 model), dasi, jam tangan, jepit rambut. Pakai saat menambah, memperbaiki, atau membuat aksesori baru pada karakter, termasuk keluhan aksesori melayang atau tembus. Dipakai bersama threejs-character.
+description: Aksesori luar untuk karakter chibi three.js yang menempel rapi dan tidak ngambang — tas (ransel, sekolah, selempang, bahu, jinjing, belanja), kacamata (10 model), dasi, jam tangan, jepit rambut. Pakai saat menambah, memperbaiki, atau membuat aksesori baru pada karakter, termasuk keluhan aksesori melayang atau tembus. Dipakai bersama threejs-character.
 ---
 
 # Aksesori karakter
@@ -17,6 +17,10 @@ Pelengkap `threejs-character` (harus terpasang bersebelahan). Gaya tetap vinyl t
 ## Kacamata
 
 `assets/kacamata.js` mengisi `glasses`: Oval, Bulat, Kotak, Wayfarer, Cat eye, Aviator, Browline, Tanpa bingkai, Baca, Hitam. Model baru = satu entri `model({...})`. Pilih lewat baris Kacamata di demo, atau `cfg.kacamata` dan `cfg.warnaBingkai` di drama 3D. Gagang berjarak sekitar 1.11 dari pusat kepala supaya lewat di atas telinga dan hijab.
+
+## Tas
+
+`assets/tas.js` disisipkan di penanda `// TAS`. Pakai `aks.pasang({tas:'Ransel', warnaTas:'#b3242f'})`; semua model untuk laki-laki maupun perempuan. Tas gendong dan selempang menempel dengan raycast ke badan dan baju. Jinjing dan Belanja mengikuti tangan kanan dan selalu tergantung lurus. Rambut panjang dan jubah hijab tidak bergeser oleh tas, dan tas punggung bisa tembus lantai saat berbaring.
 
 ## Aturan menempel
 
