@@ -250,8 +250,17 @@ const beards={'Polos':null,
     for(let i=0;i<=16;i++){const c=kurva.getPointAt(i/16),f=1-.85*(i/16)**1.6;
       for(let j=0;j<=10;j++){const n=i*11+j;v.fromBufferAttribute(p,n).sub(c).multiplyScalar(f).add(c);p.setXYZ(n,v.x,v.y,v.z);}}
     geo.computeVertexNormals();mesh(geo,M.hair,g);}},
-  'Janggut':g=>{for(let row=0;row<3;row++){const y=-.55-row*.13,n=7-row;
-    for(let i=0;i<n;i++){const x=(i/(n-1)-.5)*(.95-row*.22);ball(.12,M.hair,g,...onHead(x,y,.99).toArray(),[1,1,.7]);}}}
+  // satu lapisan utuh mengikuti rahang: dari depan telinga, di bawah mulut, sampai dagu
+  'Janggut':g=>{const N=80,K=20,L=1.4,pos=[],idx=[];
+    for(let i=0;i<=N;i++){const a=(i/N*2-1)*L,q=Math.abs(a/L);
+      const atas=-.57+.12*q**2+.53*q**8,bawah=-1.22+.9*q**2.2,tepi=Math.sqrt(Math.max(0,1-q**16)); // q=1: cambang
+      for(let j=0;j<=K;j++){const v=j/K;
+        // tebal nol di tepi; alur halus di bagian bawah memberi kesan helai rambut
+        const tebal=.125*tepi*Math.sin(Math.PI*v**.85)**.55*(1+.16*v*Math.sin(a*34));
+        pos.push(...sph([a,atas+(bawah-atas)*v,1.003+Math.max(0,tebal)]).toArray());}}
+    for(let i=0;i<N;i++)for(let j=0;j<K;j++){const n=i*(K+1)+j,m=n+K+1;idx.push(n,n+1,m,m,n+1,m+1);}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setIndex(idx);geo.computeVertexNormals();mesh(geo,M.hair,g);}
 };
 // mulut turun sedikit saat berkumis supaya tidak berdempetan
 function pasangKumis(n){swap('kumis',head,beards[n]);mouth.position.copy(onHead(0,n==='Kumis'?-.48:-.38,1.005));}
