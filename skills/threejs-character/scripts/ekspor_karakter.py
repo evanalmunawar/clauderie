@@ -16,7 +16,7 @@ if (!headwear[me.hair]) me.hair = Object.keys(me.male ? maleHair : femaleHair)[0
 const topi = cfg.topi ?? p[4]; hatOn = !['Tanpa','Pita'].includes(topi);
 M.cloth.color.set(cfg.warnaBaju ?? W3[p[7]]); M.acc.color.set(cfg.warnaAksen ?? A3[p[8]]); M.hair.color.set(cfg.warnaRambut ?? R3[p[9]]);
 shape(); swap('kepala', head, headwear[me.hair]); swap('topi', head, hats[topi]);
-swap('kumis', head, beards[cfg.kumis ?? p[5]]); swap('kacamata', head, glasses[cfg.kacamata ?? p[6]]); face('Senyum');
+pasangKumis(cfg.kumis ?? p[5]); swap('kacamata', head, glasses[cfg.kacamata ?? p[6]]); face('Senyum');
 shadow.removeFromParent(); chibi.traverse(o => { if (o.isMesh) o.castShadow = true; });
 return {group: chibi, head, pose(t, {bicara = false, kaget = false, senang = false, lambai = false, hadap = 0} = {}) {
   const buka = bicara && Math.sin(t * 16) > -.2;

@@ -243,10 +243,18 @@ const hats={Tanpa:null}; // topi ditambahkan skill threejs-character-aksesoris
 const glasses={Tanpa:null}; // model kacamata ditambahkan skill threejs-character-aksesoris
 // KACAMATA
 const beards={'Polos':null,
-  'Kumis':g=>{for(const s of[-1,1])cap(.045,.16,M.hair,g,s*.11,-.27,.98).rotation.z=Math.PI/2+s*.25;},
+  // di antara mata dan mulut: ujungnya turun dan meruncing, supaya tidak menabrak mata atau bingkai kacamata
+  'Kumis':g=>{for(const s of[-1,1]){
+    const kurva=new THREE.CatmullRomCurve3([[0,-.335],[.07,-.33],[.14,-.35],[.2,-.39]].map(([x,y])=>onHead(s*x,y,1.008)));
+    const geo=new THREE.TubeGeometry(kurva,16,.043,10),p=geo.attributes.position,v=new THREE.Vector3();
+    for(let i=0;i<=16;i++){const c=kurva.getPointAt(i/16),f=1-.85*(i/16)**1.6;
+      for(let j=0;j<=10;j++){const n=i*11+j;v.fromBufferAttribute(p,n).sub(c).multiplyScalar(f).add(c);p.setXYZ(n,v.x,v.y,v.z);}}
+    geo.computeVertexNormals();mesh(geo,M.hair,g);}},
   'Janggut':g=>{for(let row=0;row<3;row++){const y=-.55-row*.13,n=7-row;
     for(let i=0;i<n;i++){const x=(i/(n-1)-.5)*(.95-row*.22);ball(.12,M.hair,g,...onHead(x,y,.99).toArray(),[1,1,.7]);}}}
 };
+// mulut turun sedikit saat berkumis supaya tidak berdempetan
+function pasangKumis(n){swap('kumis',head,beards[n]);mouth.position.copy(onHead(0,n==='Kumis'?-.48:-.38,1.005));}
 // ciri lansia: alis putih dan garis senyum
 const aged=g=>{for(const s of[-1,1]){
   cap(.03,.15,M.white,g,...onHead(s*.34,.14,1.02).toArray()).rotation.z=Math.PI/2-s*.15;
@@ -293,7 +301,7 @@ row('Kepala',Object.keys(headwear),n=>{me.hair=n;swap('kepala',head,headwear[n])
 row('Baju',Object.keys(outfits),n=>{me.outfit=n;shape();},Math.max(0,Object.keys(outfits).indexOf('Gamis')));
 row('Topi',Object.keys(hats),n=>{hatOn=!['Tanpa','Pita'].includes(n);swap('topi',head,hats[n]);
   if(me.hair)swap('kepala',head,headwear[me.hair]);},0);
-row('Kumis',Object.keys(beards),n=>swap('kumis',head,beards[n]),0);
+row('Kumis',Object.keys(beards),pasangKumis,0);
 row('Kacamata',Object.keys(glasses),n=>swap('kacamata',head,glasses[n]),0);
 row('Ekspresi',['Senyum','Senang','Kaget'],face,0);
 byGender();
