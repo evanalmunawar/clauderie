@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>three.js starter</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f17; color: #e8edf5; font-family: system-ui, sans-serif; }
+  #stage { position: relative; width: 100%; height: 100%; }
+  canvas { display: block; touch-action: none; }
+  #fallback { display: none; position: absolute; inset: 0; place-content: center; text-align: center; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"><p id="fallback">Perangkat ini tidak bisa menampilkan grafis 3D.</p></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const stage = document.getElementById('stage');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) {
+  document.getElementById('fallback').style.display = 'grid';
+  throw e;
+}
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0b0f17');
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(0, 1.2, 6);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+
+// ---- Ganti bagian ini dengan isi scene ----
+const hero = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(1, 0.32, 160, 24),
+  new THREE.MeshStandardMaterial({ color: '#4cc9f0', metalness: 0.8, roughness: 0.25 })
+);
+scene.add(hero);
+function update(dt, motion) {
+  if (motion) hero.rotation.y += 0.4 * dt;
+}
+// -------------------------------------------
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 3;
+controls.maxDistance = 12;
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+new ResizeObserver(() => {
+  const { clientWidth: w, clientHeight: h } = stage;
+  if (!w || !h) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  // layar tegak: lebarkan FOV supaya objek tidak terpotong
+  camera.fov = w < h ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) / camera.aspect)) : 40;
+  camera.updateProjectionMatrix();
+}).observe(stage);
+
+const timer = new THREE.Timer();
+timer.connect(document);
+function frame(time) {
+  timer.update(time);
+  const dt = Math.min(timer.getDelta(), 1 / 30);
+  update(dt, !reduced.matches);
+  controls.update(dt);
+  renderer.render(scene, camera);
+}
+new IntersectionObserver(([entry]) => {
+  renderer.setAnimationLoop(entry.isIntersecting ? frame : null);
+}).observe(stage);
+</script>
+</body>
+</html>

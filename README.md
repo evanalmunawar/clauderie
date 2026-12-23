@@ -21,8 +21,9 @@ Repo ini akan terus bertambah skill-nya seiring waktu, nggak cuma soal desain �
 | [`catchy-frontend-design`](skills/catchy-frontend-design/SKILL.md) | Pelengkap skill `frontend-design` bawaan Claude — aturan konkret soal spacing, navbar, anti-card-generik, dan background kreatif supaya hasil desain tidak terasa template SaaS pada umumnya. |
 | [`design-revision-flow`](skills/design-revision-flow/SKILL.md) | Saat user komplain satu elemen spesifik di desain yang sudah ada (misal "CTA jangan card") — menawarkan beberapa varian ringan lewat satu artifact dengan toggle, bukan langsung redesain total. |
 | [`design-family`](skills/design-family/SKILL.md) | Saat user mau bikin produk/halaman baru yang jadi "turunan" dari desain yang sudah ada — DNA (warna, font, spacing, navbar/footer) dipertahankan, tapi layout dan section isi boleh disesuaikan total untuk kebutuhan produk baru. |
+| [`threejs-motion`](skills/threejs-motion/SKILL.md) | Saat membuat visual 3D atau motion dengan three.js — animasi, interaksi, model, lighting/shader, visualisasi/simulasi, dan performa di HP. |
 
-Ketiga skill ini saling melengkapi dan dirancang untuk dipakai bersama skill `frontend-design` bawaan Claude (bukan pengganti).
+Tiga skill desain ini saling melengkapi dan dirancang untuk dipakai bersama skill `frontend-design` bawaan Claude (bukan pengganti).
 
 ---
 
@@ -76,8 +77,13 @@ Sistem plugin di atas khusus Claude Code. Di claude.ai, upload isi salah satu fo
 │   │   └── SKILL.md
 │   ├── design-revision-flow/
 │   │   └── SKILL.md
-│   └── design-family/
-│       └── SKILL.md
+│   ├── design-family/
+│   │   └── SKILL.md
+│   └── threejs-motion/
+│       ├── SKILL.md
+│       ├── references/
+│       ├── assets/
+│       └── scripts/
 └── README.md
 ```
 
