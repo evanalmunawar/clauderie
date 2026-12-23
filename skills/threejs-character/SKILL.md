@@ -16,6 +16,8 @@ Gaya: vinyl toy. Kepala bulat, badan sederhana, warna rata, wajah kecil di bagia
 
 Dasi, jam tangan, jepit rambut, dan aksesori lain yang harus menempel rapi: pakai skill `threejs-character-aksesoris`.
 
+Atasan, celana, rok, outer, sepatu, bentuk kepala, dan paket outfit: pakai skill `threejs-character-fashion`.
+
 Gaya lain (realistis, anime detail, model glTF) di luar cakupan skill ini.
 
 ## Prinsip

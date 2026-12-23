@@ -34,4 +34,14 @@ aks = Path(__file__).resolve().parents[2] / 'threejs-character-aksesoris/assets/
 if aks.exists():
     tanda = 'shadow.removeFromParent();'
     js = js.replace(tanda, aks.read_text(encoding='utf-8') + 'if (cfg.aksesoris) buatAksesoris().pasang(cfg.aksesoris);\n' + tanda, 1)
+# fashion juga opsional, dan harus dipasang sebelum aksesori
+fsn = Path(__file__).resolve().parents[2] / 'threejs-character-fashion/assets/fashion.js'
+if fsn.exists():
+    tanda = 'if (cfg.aksesoris)' if aks.exists() else 'shadow.removeFromParent();'
+    pasang = '''if (cfg.fashion) { const f = buatFashion(); let g = cfg.fashion;
+  if (typeof g === 'string') { const { warna, ...isi } = PAKET[g]; g = isi;
+    [M.cloth, f.material.bawah, f.material.luar, f.material.sepatu].forEach((m, i) => m.color.set(warna[i])); }
+  f.pasang(g); }
+'''
+    js = js.replace(tanda, fsn.read_text(encoding='utf-8') + pasang + tanda, 1)
 Path(sys.argv[1]).write_text(js, encoding='utf-8')

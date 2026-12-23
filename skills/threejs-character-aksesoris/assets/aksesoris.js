@@ -18,8 +18,8 @@ function buatAksesoris({dasi:wDasi='#2f4a7a',jam:wJam='#3a2a24',jepit:wJepit='#f
   function dasi(){
     // Jas sudah punya dasi mini bawaan: sembunyikan supaya tidak dobel
     slot.baju.traverse(o=>{if(o.isMesh&&o.material===M.acc&&o.geometry.type==='CapsuleGeometry'&&me.outfit==='Jas')o.visible=false;});
-    if(me.outfit==='Kemeja')slot.baju.traverse(o=>{if(o.isMesh&&o.geometry.parameters?.radius===.035)o.visible=false;});
-    const kain=salin(slot.baju,o=>o.geometry.type==='LatheGeometry'||(o.geometry.parameters?.radius??0)>=.1);
+    slot.baju.traverse(o=>{if(o.isMesh&&(o.userData.kancing||(me.outfit==='Kemeja'&&o.geometry.parameters?.radius===.035)))o.visible=false;});
+    const kain=salin(slot.baju,o=>!o.userData.luar&&(o.geometry.type==='LatheGeometry'||(o.geometry.parameters?.radius??0)>=.1));
     const depan=(x,y)=>{ray.set(V(x,y,3),V(0,0,-1));return ray.intersectObjects(kain,false)[0]?.point.z??0;};
     const atas=1.49,bawah=.92,n=30,k=8,pos=[],idx=[];
     const lebar=t=>t<.86?.045+.05*(t/.86):.095*(1-t)/.14+.002; // melebar lalu runcing
