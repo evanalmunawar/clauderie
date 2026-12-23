@@ -1,7 +1,7 @@
 {
   "name": "clauderie",
-  "version": "1.11.0",
-  "description": "Kumpulan skill Claude lintas topik — dimulai dari desain frontend (desain catchy, revisi elemen spesifik, desain turunan/design family), akan terus bertambah.",
+  "version": "1.12.0",
+  "description": "Kumpulan skill Claude lintas topik — dimulai dari desain frontend (desain catchy, revisi elemen spesifik, desain turunan/design family), dan karakter 3D three.js, akan terus bertambah.",
   "author": {
     "name": "Evan Almunawar"
   },
