@@ -113,10 +113,11 @@ const hair=g=>shell(1.08,1.1,.65,M.hair,g);
 // ---- rambut pria: helai meruncing yang menempel di kepala ----
 let hatOn=false;
 const sph=([az,el,r])=>new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(r);
-function lock(g,pts,thick){
-  if(hatOn)pts=pts.filter(q=>q[1]<.55); // di bawah topi hanya ujung yang terlihat
+function lock(g,pts,thick){strand(g,pts.map(sph),thick);}
+function strand(g,pts,thick){
+  if(hatOn)pts=pts.filter(q=>q.y<.55); // di bawah topi hanya ujung yang terlihat
   if(pts.length<2)return;
-  const c=new THREE.CatmullRomCurve3(pts.map(sph)),geo=new THREE.TubeGeometry(c,14,thick*1.22,8);
+  const c=new THREE.CatmullRomCurve3(pts),geo=new THREE.TubeGeometry(c,14,thick*1.22,8);
   const pos=geo.attributes.position,v=new THREE.Vector3(),o=new THREE.Vector3();
   for(let i=0;i<=14;i++){c.getPointAt(i/14,o);const f=Math.sin(Math.PI*(.25+.75*i/14));
     for(let j=0;j<=8;j++){const k=i*9+j;v.fromBufferAttribute(pos,k).sub(o).multiplyScalar(f).add(o);pos.setXYZ(k,v.x,v.y,v.z);}}
@@ -174,30 +175,76 @@ const maleHair={
   'Buzz cut':g=>scalp(g,1.016),
   'Botak':null
 };
-const headwear={
-  ...maleHair,
-  'Bob':g=>shell(1.08,1.05,.65,M.hair,g),
-  'Cepol':g=>{shell(1.07,1.15,.72,M.hair,g);for(const s of[-1,1])ball(.38,M.hair,g,s*.82,.82,-.1);},
-  'Kuncir':g=>{shell(1.07,1.12,.7,M.hair,g);for(const s of[-1,1]){ball(.14,M.acc,g,s*1.05,.1,-.1);
-    ball(.32,M.hair,g,s*1.22,-.35,-.1,[1,1.6,1]);}},
-  'Panjang':g=>{hair(g);mesh(new THREE.CylinderGeometry(1.06,1.18,1.55,40,1,true,1.42,3.44),M.hair,g,0,-.75,0);},
-  'Kepang':g=>{hair(g);for(const s of[-1,1]){for(let i=0;i<7;i++)
-      ball(.24-i*.018,M.hair,g,s*(.98+i*.03)+(i%2?.05:-.05),-.3-i*.22,.2+i*.035,[1,.85,1]);
-    ball(.1,M.acc,g,s*1.19,-1.84,.45);}},
-  'Keriting':g=>{hair(g);for(let i=0;i<150;i++){const y=1-i/149*1.6,r=Math.sqrt(1-y*y),a=i*2.39996,x=Math.cos(a)*r,z=Math.sin(a)*r;
-    if(!(z>.3&&y<.68))ball(.2,M.hair,g,x*1.1,y*1.1,z*1.1);}},
-  'Botak':null,
-  'Kerudung':g=>{hood(g);cape(g,1.3,1.15);},
-  'Pashmina':g=>{hood(g);cape(g,1.12,1.02);
-    tube([[-.82,-.55,.6],[-.3,-1.02,.9],[.35,-1,.92],[.82,-.68,.65],[.9,-.3,.2]],.14,M.acc,g);
-    tube([[-.55,-.85,.8],[-.62,-1.35,.92],[-.6,-1.95,.9]],.19,M.acc,g).scale.z=.95;},
-  'Segi empat':g=>{hood(g);cape(g,1.15,1.05);
-    const tip=mesh(new THREE.ConeGeometry(.82,1,4),M.acc,g,0,-1.3,.72);tip.rotation.x=Math.PI;tip.scale.z=.3;
-    ball(.07,M.white,g,0,-.98,.99);},
-  'Khimar':g=>{hood(g);cape(g,2.15,1.5);}
+// ---- perempuan & lansia ----
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const base=g=>scalp(g,1.045);
+function bangs(g,low=.34,part=0){ // poni rata, atau belah kalau part != 0
+  for(let i=-4;i<=4;i++){const a=i*.22,sw=part?Math.sign(i||1)*part:0;
+    lock(g,[[a*.4,1.45,1.04],[a*.8+sw*.3,.98,1.15],[a+sw,part?low+Math.abs(i)*.03:low,1.09]],.14);}
+}
+function curtain(g,{len=1.6,n=15,from=1.2,wave=0,flare=0,thick=.17}={}){
+  for(let i=0;i<n;i++){const a=from+i*(2*Math.PI-2*from)/(n-1),sx=Math.sin(a),cz=Math.cos(a),w=k=>(i%2?1:-1)*wave*k;
+    const at=(y,r,k)=>V(sx*r+cz*w(k),y,cz*r-sx*w(k));
+    strand(g,[sph([a,1.45,1.04]),sph([a,.55,1.17]),at(-.2,1.17,1),at(-(len+.2)/2,1.19+flare/2,-1),at(-len,1.12+flare,.6)],thick);}
+}
+function bun(g,at,r){const b=new THREE.Group();b.position.copy(sph(at));g.add(b);if(hatOn&&b.position.y>.55)return;
+  ball(r,M.hair,b,0,0,0);for(let i=0;i<3;i++)torus(r*.82,r*.28,M.hair,b,0,0,0).rotation.set(i*1.1,i*2,i*.7);}
+function tail(g,pts,t=.2){for(let i=-1;i<=1;i++)strand(g,pts.map(([x,y,z],k)=>V(x+i*.14*(k?1:.3),y-Math.abs(i)*.06,z)),t);}
+function bow(g,x,y,z){const b=new THREE.Group();b.position.set(x,y,z);b.lookAt(x*2,y,z*2);g.add(b);
+  for(const s of[-1,1])ball(.17,M.acc,b,s*.16,0,.08,[1.1,.75,.45]);ball(.08,M.acc,b,0,0,.14);}
+const curls=(g,n,low,r)=>{for(let i=0;i<n;i++){const az=i*2.39996,el=Math.asin(1-i/n*1.35),a=Math.atan2(Math.sin(az),Math.cos(az));
+  if((Math.abs(a)<1.15&&el<low)||(hatOn&&el>.5))continue;const at=sph([a,el,1.13]),t=mesh(new THREE.TorusGeometry(r,r*.75,8,14,5.2),M.hair,g,at.x,at.y,at.z);
+  t.lookAt(at.clone().multiplyScalar(2));t.rotateZ(i);}};
+const part=a=>a>0?.6:-.6;
+const femaleHair={
+  'Lurus panjang':g=>{base(g);bangs(g);curtain(g,{len:1.9});},
+  'Lurus sedang':g=>{base(g);bangs(g);curtain(g,{len:1.35});},
+  'Bob':g=>{base(g);bangs(g);curtain(g,{len:.8,flare:-.12,thick:.2});},
+  'Wavy panjang':g=>{base(g);bangs(g,.55,.8);curtain(g,{len:1.9,wave:.16,flare:.15,thick:.2});},
+  'Ponytail':g=>{base(g);bangs(g,.45,.55);tail(g,[[0,.95,-.55],[.6,1.35,-.95],[1.25,.6,-.8],[1.3,-.5,-.5],[1.05,-1.2,-.4]],.23);bow(g,.35,1.02,-.55);},
+  'Twin tail':g=>{base(g);bangs(g);for(const s of[-1,1]){tail(g,[[s*.8,.7,-.2],[s*1.4,.55,-.2],[s*1.45,-.4,0],[s*1.2,-1.3,.15]]);bow(g,s*.98,.75,.15);}},
+  'Bun':g=>{base(g);bangs(g,.45,.55);bun(g,[Math.PI,1.1,1.3],.4);for(const s of[-1,1])lock(g,[[s*.8,.6,1.09],[s*1.05,.05,1.1],[s*.95,-.55,1.08]],.07);},
+  'Pendek gelombang':g=>{base(g);bangs(g,.55,.8);curtain(g,{len:.85,wave:.24,flare:.2,thick:.2});},
+  'Layer sedang':g=>{base(g);bangs(g,.5,.75);curtain(g,{len:1.3,wave:.1,flare:.2});curtain(g,{len:.7,n:10,wave:.08,flare:.15,thick:.13});},
+  'Half up':g=>{base(g);bangs(g,.5,.65);curtain(g,{len:1.5,wave:.06});bun(g,[Math.PI,.55,1.22],.26);bow(g,-1.05,.45,-.45);},
+  'Kepang samping':g=>{base(g);bangs(g,.5,.7);for(let i=0;i<9;i++)ball(.27-i*.018,M.hair,g,.85+(i%2?.09:-.09),-.3-i*.17,.55+i*.04,[1,.8,1]);ball(.11,M.acc,g,.85,-1.84,.9);},
+  'Double bun':g=>{base(g);bangs(g,.45,.55);for(const s of[-1,1])bun(g,[s*1.9,.95,1.33],.34);},
+  'Messy bun':g=>{fan(g,{front:.5,side:.1,back:-.4,sweep:part,mess:.5,lift:.06,thick:.13});bun(g,[2.9,1.2,1.4],.42);
+    for(const s of[-1,1])lock(g,[[s*.75,.7,1.1],[s*1.1,.0,1.16],[s*.95,-.75,1.1]],.06);},
+  'Jepit':g=>{base(g);bangs(g,.45,.7);curtain(g,{len:1.5,wave:.05});const c=cap(.05,.28,M.white,g,...sph([-.62,.52,1.3]).toArray());c.rotation.z=1.2;}
 };
+const kakekHair={
+  'Sisir belakang':slick,
+  'Kakek pendek':g=>fan(g,{front:.75,side:.2,back:-.4,sweep:()=>.35,lift:0,thick:.13}),
+  'Botak depan':g=>{for(let i=0;i<13;i++){const a=1.3+i*.307,aa=a>Math.PI?a-2*Math.PI:a;lock(g,[[aa*1.02,.55,1.02],[aa,.2,1.12],[aa*.97,-.35,1.05]],.14);}},
+  'Kakek belah':g=>fan(g,{front:.55,sweep:a=>a>-.6?.8:-.6,lift:.11}),
+  'Kakek acak':g=>fan(g,{n:22,front:.65,sweep:()=>.2,mess:1,flare:.16,lift:.08,thick:.11}),
+  'Kakek keriting':g=>{scalp(g,1.04);curls(g,80,.65,.16);}
+};
+const nenekHair={
+  'Sanggul':g=>{slick(g);bun(g,[Math.PI,1.05,1.38],.38);},
+  'Sanggul rendah':g=>{fan(g,{front:.6,side:0,back:-.4,sweep:part,lift:.07});bun(g,[Math.PI,-.4,1.3],.4);},
+  'Nenek pendek':g=>{base(g);curls(g,75,.62,.18);},
+  'Ikat belakang':g=>{fan(g,{front:.6,side:.05,back:-.3,sweep:part,lift:.1});tail(g,[[0,-.2,-1.05],[0,-.6,-1.35],[0,-1.25,-1.05]],.16);bow(g,0,-.3,-1.24);},
+  'Nenek gelombang':g=>{base(g);bangs(g,.55,.85);curtain(g,{len:1.2,wave:.24,flare:.15,thick:.2});},
+  'Nenek bob':g=>{fan(g,{front:.45,side:-.6,back:-.75,sweep:a=>a>-.5?.7:-.3,lift:.07,thick:.2});},
+  'Keriting pendek':g=>{base(g);curls(g,130,.7,.12);}
+};
+const chin=(g,r=.13)=>tube([[-.86,-.48,.6],[-.5,-.94,.64],[0,-1.09,.66],[.5,-.94,.64],[.86,-.48,.6]],r,M.acc,g);
+const hijab={
+  'Hijab biasa':g=>{hood(g);chin(g);cape(g,1.5,1.2);},
+  'Hijab simple':g=>{hood(g);chin(g,.09);cape(g,1.25,1.02);},
+  'Hijab layer':g=>{hood(g);chin(g);cape(g,1.45,1.12);cape(g,1.15,1.2);chin(g,.08).position.y=-.22;},
+  'Pashmina':g=>{hood(g);chin(g,.17);cape(g,1.2,1.05);tube([[-.5,-.85,.82],[-.62,-1.35,.95],[-.55,-1.9,.95]],.18,M.acc,g);},
+  'Segi empat':g=>{hood(g);chin(g,.1);cape(g,1.2,1.08);const t=mesh(new THREE.ConeGeometry(.85,1,4),M.acc,g,0,-1.35,.7);t.rotation.x=Math.PI;t.scale.z=.3;},
+  'Hijab sporty':g=>{hood(g);cape(g,1.05,.98);for(const s of[-1,1])cap(.025,.3,M.white,g,s*.62,-.92,.7).rotation.z=s*.7;},
+  'Khimar':g=>{hood(g);chin(g,.1);cape(g,2.15,1.5);}
+};
+const headwear={...maleHair,...kakekHair,...femaleHair,...nenekHair,...hijab};
+const allowed=()=>Object.keys(me.male?(me.age==='Lansia'?{...kakekHair,Botak:0}:maleHair):{...(me.age==='Lansia'?nenekHair:femaleHair),...hijab});
 const hats={
   'Tanpa':null,
+  'Bucket':g=>{lathe([[1.5,.55],[1.16,.72],[1.02,1.18],[.7,1.3],[0,1.33]],M.acc,g);},
   'Kupluk':g=>{mesh(new THREE.SphereGeometry(1.15,40,20,0,Math.PI*2,0,1.05),M.cloth,g);
     torus(1.15*Math.sin(1.05),.08,M.white,g,0,1.15*Math.cos(1.05),0).rotation.x=Math.PI/2;
     ball(.2,M.white,g,0,1.25,0);},
@@ -211,6 +258,7 @@ const hats={
 const temples=g=>{for(const s of[-1,1])tube([[s*.57,-.07,1.1],[s*.78,-.06,.72],[s*.99,-.08,.05]],.022,M.dark,g);};
 const glasses={
   'Tanpa':null,
+  'Oval':g=>{temples(g);for(const s of[-1,1])torus(.2,.025,M.dark,g,s*.34,-.08,1.1).scale.set(1.3,.85,1);torus(.1,.022,M.dark,g,0,-.08,1.1,Math.PI);},
   'Bulat':g=>{temples(g);for(const s of[-1,1])torus(.22,.025,M.dark,g,s*.34,-.08,1.1);torus(.12,.022,M.dark,g,0,-.08,1.1,Math.PI);},
   'Kotak':g=>{temples(g);for(const s of[-1,1])mesh(new THREE.TorusGeometry(.26,.03,8,4).rotateZ(Math.PI/4),M.dark,g,s*.36,-.08,1.1);
     cap(.022,.14,M.dark,g,0,-.04,1.1).rotation.z=Math.PI/2;}
@@ -246,8 +294,8 @@ function face(n){
 const panel=document.getElementById('panel'),groups=[];
 function byGender(){
   const btns=[...panel.querySelectorAll('[data-k="Kepala"] button')];if(!btns.length)return;
-  for(const b of btns)b.hidden=(b.textContent in maleHair)!==me.male;
-  if((me.hair in maleHair)!==me.male)btns.find(b=>b.textContent===(me.male?'Pendek rapi':'Kerudung')).click();
+  const ok=allowed();for(const b of btns)b.hidden=!ok.includes(b.textContent);
+  if(!ok.includes(me.hair))btns.find(b=>b.textContent===(me.male?ok[0]:me.age==='Lansia'?'Sanggul':'Hijab biasa')).click();
 }
 function row(label,names,apply,start,colors){
   const d=document.createElement('div');d.className='row';d.innerHTML=`<b>${label}</b>`;panel.appendChild(d);d.dataset.k=label;
@@ -256,9 +304,10 @@ function row(label,names,apply,start,colors){
     b.onclick=()=>{apply(n);btns.forEach(x=>x.setAttribute('aria-pressed',x===b));};d.appendChild(b);return b;});
   btns[start].click();groups.push(btns);
 }
-row('Umur',Object.keys(AGE),n=>{me.age=n;shape();},0);
+row('Umur',Object.keys(AGE),n=>{const was=me.age;me.age=n;shape();byGender();
+  if((n==='Lansia')!==(was==='Lansia'))panel.querySelectorAll('[data-k="Rambut"] button')[n==='Lansia'?4:0]?.click();},0);
 row('Gender',['Perempuan','Laki-laki'],n=>{me.male=n==='Laki-laki';shape();byGender();},0);
-row('Kepala',Object.keys(headwear),n=>{me.hair=n;swap('kepala',head,headwear[n]);},Object.keys(headwear).indexOf('Kerudung'));
+row('Kepala',Object.keys(headwear),n=>{me.hair=n;swap('kepala',head,headwear[n]);},Object.keys(headwear).indexOf('Hijab biasa'));
 row('Baju',Object.keys(outfits),n=>{me.outfit=n;shape();},1);
 row('Topi',Object.keys(hats),n=>{hatOn=!['Tanpa','Pita'].includes(n);swap('topi',head,hats[n]);
   if(me.hair)swap('kepala',head,headwear[me.hair]);},0);
@@ -268,8 +317,8 @@ row('Ekspresi',['Senyum','Senang','Kaget'],face,0);
 byGender();
 const color=m=>c=>m.color.set(c);
 row('Warna baju',['#e86a92','#6c63b5','#3f9d8f','#f2a541','#40455a'],color(M.cloth),0,true);
-row('Warna aksen',['#8fb8de','#f4c7d3','#a8c69f','#f6e3b4','#5b4b6e'],color(M.acc),0,true);
-row('Rambut',['#4a2f27','#1f1b24','#c4813f','#d9668a','#b9b6bd'],color(M.hair),0,true);
+row('Warna aksen',['#8fb8de','#f4c7d3','#a8c69f','#f6e3b4','#5b4b6e','#f0e4da','#b9a7d6','#2b2630','#cfae98'],color(M.acc),0,true);
+row('Rambut',['#4a2f27','#1f1b24','#c4813f','#d9668a','#b9b6bd','#5a474d','#9b8278'],color(M.hair),0,true);
 
 // preset NPC: umur, gender, kepala, baju, topi, kumis, kacamata, warna baju, aksen, rambut
 const NPC={
@@ -279,7 +328,7 @@ const NPC={
   'Pak Ustadz':['Dewasa','Laki-laki','Pendek rapi','Koko','Peci','Janggut','Tanpa',2,3,1],
   'Pak Kantor':['Dewasa','Laki-laki','Belah samping','Jas','Tanpa','Kumis','Kotak',4,0,1],
   'Nenek':['Lansia','Perempuan','Khimar','Gamis','Tanpa','Polos','Bulat',3,2,4],
-  'Kakek':['Lansia','Laki-laki','Botak','Koko','Peci','Janggut','Bulat',4,3,4]};
+  'Kakek':['Lansia','Laki-laki','Botak depan','Koko','Peci','Janggut','Bulat',4,3,4]};
 const keys=['Umur','Gender','Kepala','Baju','Topi','Kumis','Kacamata','Warna baju','Warna aksen','Rambut'];
 const pick=(k,v)=>{const b=[...panel.querySelector(`[data-k="${k}"]`).querySelectorAll('button')];
   (typeof v==='number'?b[v]:b.find(x=>x.textContent===v)).click();};
@@ -287,12 +336,13 @@ row('NPC',Object.keys(NPC),n=>NPC[n].forEach((v,i)=>pick(keys[i],v)),2);
 panel.prepend(panel.lastChild);
 const any=a=>a[Math.random()*a.length|0];
 function random(){
-  const male=Math.random()<.5;
-  [any(Object.keys(AGE)),male?'Laki-laki':'Perempuan',
-   any(male?Object.keys(maleHair):['Bob','Cepol','Kuncir','Panjang','Kepang','Keriting','Kerudung','Pashmina','Segi empat','Khimar']),
-   any(male?['Kaos','Kemeja','Koko','Jas']:['Dress','Gamis','Kaos','Overall','Kemeja']),
-   any(male?['Tanpa','Peci','Topi pet']:['Tanpa','Tanpa','Pita']),'Polos',any(['Tanpa','Bulat','Kotak']),
-   Math.random()*5|0,Math.random()*5|0,Math.random()*4|0].forEach((v,i)=>pick(keys[i],v));
+  const male=Math.random()<.5;pick('Umur',any(Object.keys(AGE)));pick('Gender',male?'Laki-laki':'Perempuan');
+  pick('Kepala',any(allowed()));
+  pick('Baju',any(male?['Kaos','Kemeja','Koko','Jas']:['Dress','Gamis','Kaos','Overall','Kemeja']));
+  pick('Topi',any(male?['Tanpa','Tanpa','Peci','Topi pet','Bucket']:['Tanpa']));pick('Kumis','Polos');
+  pick('Kacamata',any(['Tanpa','Bulat','Oval','Kotak']));
+  pick('Warna baju',Math.random()*5|0);pick('Warna aksen',Math.random()*9|0);
+  pick('Rambut',me.age==='Lansia'?4:Math.random()*3|0);
 }
 let jump=0,jv=0,wave=0,yaw=0,lx=0,ly=0,down=null,t=0;
 const still=matchMedia('(prefers-reduced-motion: reduce)');

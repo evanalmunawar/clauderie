@@ -42,6 +42,13 @@ Laki-laki: `W = w * 1.12`, lengan sedikit lebih panjang, mata × 0.9, rona pipi 
 - Saat bertopi (`hatOn`), bagian helai di atas elevasi 0.55 dibuang supaya tidak tembus.
 - Telinga hanya ditampilkan untuk laki-laki.
 
+## Rambut perempuan, lansia, dan hijab
+- Kamus per kelompok: `femaleHair`, `maleHair`, `kakekHair`, `nenekHair`, `hijab`. `allowed()` menentukan yang tampil menurut gender dan umur.
+- Blok bangun: `bangs()` poni, `curtain()` rambut jatuh (`len, wave, flare`), `bun()`, `tail()`, `curls()`, `bow()`. Model baru = kombinasi blok ini.
+- `strand()` menerima titik bebas untuk helai yang menjuntai di bawah kepala.
+- Hijab = `hood()` + `chin()` lilitan dagu + `cape()`.
+- Lansia memakai warna uban.
+
 ## Batasan yang diketahui
 - Lengan tidak punya siku, kaki belum bisa berjalan.
 - Baju lebar bisa ditembus lengan saat melambai.
