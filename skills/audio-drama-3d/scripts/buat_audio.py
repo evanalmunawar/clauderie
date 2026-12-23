@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """naskah.json -> audio.wav + tl.json. Semua waktu dalam detik."""
-import argparse, json, subprocess
+import argparse, json, re, subprocess
 from pathlib import Path
 import numpy as np
 
@@ -28,9 +28,10 @@ for a in n['adegan']:
             sfx.append({'jenis': i['sfx'], 'pada': round(t, 3)}); t += i.get('jeda', .4)
         else:
             nomor += 1
-            x = ucap(nomor, i['teks'])
+            bersih = ' '.join(re.sub(r'<[^<>]*>|\|[^|]*\|', ' ', i['teks']).split())  # tag tidak tampil di subtitle
+            x = ucap(nomor, bersih)
             d = len(x) / SR; klip.append((t, x))
-            baris.append({'siapa': i['siapa'], 'teks': i['teks'], 'ekspresi': i.get('ekspresi', ''), 'mulai': t, 'selesai': t + d, 'adegan': a['id']}); t += d + .45
+            baris.append({'siapa': i['siapa'], 'teks': bersih, 'ekspresi': i.get('ekspresi', ''), 'mulai': t, 'selesai': t + d, 'adegan': a['id']}); t += d + .45
     adegan.append({'id': a['id'], 'mulai': mulai, 'selesai': t, 'suasana': a.get('suasana', ''), 'musik': a.get('musik', '')})
 if kurang: raise SystemExit('suara belum ada di folder suara/: ' + ', '.join(kurang))
 total = t + 1.2; adegan[-1]['selesai'] = total; N = int(total * SR)

@@ -2,10 +2,34 @@
  "judul": "Hujan di Kopi Sari",
  "pemeran": {
   "Sari": {
-   "gaya": "perempuan muda, pemilik warung, ceria"
+   "gender": "perempuan",
+   "usia": "sekitar 22 tahun",
+   "warna_suara": "jernih dan cerah",
+   "nada": "ringan, agak tinggi",
+   "gaya": "ramah, ceria, ekspresif",
+   "tempo": "agak cepat",
+   "logat": "bahasa Indonesia santai",
+   "sifat": "gampang panik tapi cepat semangat",
+   "contoh": "Selamat datang, mau kopi apa, Kak?",
+   "filter": {
+    "gender": "Female",
+    "pitch": "Medium-high / High"
+   }
   },
   "Dimas": {
-   "gaya": "laki-laki muda, tenang, hangat"
+   "gender": "laki-laki",
+   "usia": "sekitar 26 tahun",
+   "warna_suara": "hangat dan empuk",
+   "nada": "berat, rendah",
+   "gaya": "kalem, sabar, seperti kakak",
+   "tempo": "pelan dan teratur",
+   "logat": "bahasa Indonesia santai",
+   "sifat": "tenang, suka menjelaskan",
+   "contoh": "Santai saja, kita hitung pelan-pelan.",
+   "filter": {
+    "gender": "Male",
+    "pitch": "Low / Medium-low"
+   }
   }
  },
  "adegan": [
@@ -19,13 +43,15 @@
     },
     {
      "siapa": "Sari",
-     "teks": "Hujannya deras banget. Warung kopi kita sepi, Mas.",
-     "ekspresi": "cemas, pelan, menghela napas"
+     "teks": "<sigh> Hujannya deras banget. Warung kopi kita sepi, Mas.",
+     "ekspresi": "cemas, pelan, menghela napas",
+     "style": "worried, slow"
     },
     {
      "siapa": "Dimas",
-     "teks": "Tenang. Hujan begini, orang justru cari yang hangat.",
-     "ekspresi": "santai, meyakinkan"
+     "teks": "<chuckle> Tenang. Hujan begini, orang justru cari yang hangat.",
+     "ekspresi": "santai, meyakinkan",
+     "style": "calm, reassuring"
     },
     {
      "sfx": "pecah",
@@ -33,13 +59,15 @@
     },
     {
      "siapa": "Sari",
-     "teks": "Aduh! Gelasnya jatuh!",
-     "ekspresi": "kaget, suara meninggi"
+     "teks": "<gasp> Aduh! Gelasnya jatuh!",
+     "ekspresi": "kaget, suara meninggi",
+     "style": "startled, high pitch"
     },
     {
      "siapa": "Dimas",
-     "teks": "Nah, itu juga biaya. Ayo kita hitung.",
-     "ekspresi": "tersenyum, bersemangat"
+     "teks": "<laugh> Nah, itu juga biaya. Ayo kita hitung.",
+     "ekspresi": "tersenyum, bersemangat",
+     "style": "cheerful"
     }
    ]
   },
@@ -50,13 +78,15 @@
    "isi": [
     {
      "siapa": "Dimas",
-     "teks": "Modal satu gelas kopi tiga ribu. Dijual delapan ribu.",
-     "ekspresi": "menjelaskan, pelan dan jelas"
+     "teks": "Modal satu gelas kopi tiga ribu. <short pause> Dijual delapan ribu.",
+     "ekspresi": "menjelaskan, pelan dan jelas",
+     "style": "explaining, slow and clear"
     },
     {
      "siapa": "Sari",
-     "teks": "Berarti untungnya lima ribu per gelas!",
-     "ekspresi": "senang, girang"
+     "teks": "Berarti untungnya LIMA RIBU per gelas! <giggle>",
+     "ekspresi": "senang, girang",
+     "style": "excited"
     }
    ]
   }
