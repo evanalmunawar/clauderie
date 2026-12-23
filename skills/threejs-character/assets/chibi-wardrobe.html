@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lemari Chibi</title>
-<meta name="claude:search" content="Karakter chibi 3D yang bisa didandani: ganti kerudung, rambut, topi, kacamata, baju, warna, dan ekspresi, lalu putar. Gaya mainan imut, dibuat dengan three.js.">
+<meta name="claude:search" content="Karakter chibi 3D yang bisa didandani: ganti rambut, umur, gender, warna, dan ekspresi, lalu putar. Gaya mainan imut, dibuat dengan three.js.">
 <style>
 :root{--bg:#fdf1f4;--card:#fff;--ink:#3b2a3a;--on:#c9557a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1720;--card:#2a222f;--ink:#f4e8f0}}
@@ -107,10 +107,6 @@ function swap(name,parent,build){
 }
 const outfits={Polos:null}; // baju ditambahkan skill threejs-character-fashion
 // PAKAIAN
-// bahan kerudung: jubah bahu yang menyambung dari bawah dagu
-const cape=(g,len,w)=>lathe([[w,-len],[w*.96,-len+.18],[(w+.9)/2,-(len+.85)/2],[.93,-.82],[.86,-.62]],M.acc,g).scale.z=.84;
-function hood(g){const a=.9,t=.1,r=1.09;shell(r,a,t,M.acc,g);
-  torus(r*Math.sin(a),.045,M.acc,g,0,-r*Math.cos(a)*Math.sin(t),r*Math.cos(a)*Math.cos(t)).rotation.x=t;}
 const tube=(pts,r,m,g)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),32,r,12),m,g);
 const hair=g=>shell(1.08,1.1,.65,M.hair,g);
 // ---- rambut pria: helai meruncing yang menempel di kepala ----
@@ -238,30 +234,12 @@ const nenekHair={
   'Nenek bob':g=>{fan(g,{front:.45,side:-.6,back:-.75,sweep:a=>a>-.5?.7:-.3,lift:.07,thick:.2});},
   'Keriting pendek':g=>{base(g);curls(g,130,.7,.12);}
 };
-const chin=(g,r=.13)=>tube([[-.86,-.48,.6],[-.5,-.94,.64],[0,-1.09,.66],[.5,-.94,.64],[.86,-.48,.6]],r,M.acc,g);
-const hijab={
-  'Hijab biasa':g=>{hood(g);chin(g);cape(g,1.5,1.2);},
-  'Hijab simple':g=>{hood(g);chin(g,.09);cape(g,1.25,1.02);},
-  'Hijab layer':g=>{hood(g);chin(g);cape(g,1.45,1.12);cape(g,1.15,1.2);chin(g,.08).position.y=-.22;},
-  'Pashmina':g=>{hood(g);chin(g,.17);cape(g,1.2,1.05);tube([[-.5,-.85,.82],[-.62,-1.35,.95],[-.55,-1.9,.95]],.18,M.acc,g);},
-  'Segi empat':g=>{hood(g);chin(g,.1);cape(g,1.2,1.08);const t=mesh(new THREE.ConeGeometry(.85,1,4),M.acc,g,0,-1.35,.7);t.rotation.x=Math.PI;t.scale.z=.3;},
-  'Hijab sporty':g=>{hood(g);cape(g,1.05,.98);for(const s of[-1,1])cap(.025,.3,M.white,g,s*.62,-.92,.7).rotation.z=s*.7;},
-  'Khimar':g=>{hood(g);chin(g,.1);cape(g,2.15,1.5);}
-};
+const hijab={}; // kerudung ditambahkan skill threejs-character-fashion
+// HIJAB
 const headwear={...maleHair,...kakekHair,...femaleHair,...nenekHair,...hijab};
 const allowed=()=>Object.keys(me.male?(me.age==='Lansia'?{...kakekHair,Botak:0}:maleHair):{...(me.age==='Lansia'?nenekHair:femaleHair),...hijab});
-const hats={
-  'Tanpa':null,
-  'Bucket':g=>{lathe([[1.5,.55],[1.16,.72],[1.02,1.18],[.7,1.3],[0,1.33]],M.acc,g);},
-  'Kupluk':g=>{mesh(new THREE.SphereGeometry(1.15,40,20,0,Math.PI*2,0,1.05),M.cloth,g);
-    torus(1.15*Math.sin(1.05),.08,M.white,g,0,1.15*Math.cos(1.05),0).rotation.x=Math.PI/2;
-    ball(.2,M.white,g,0,1.25,0);},
-  'Topi pet':g=>{mesh(new THREE.SphereGeometry(1.16,40,20,0,Math.PI*2,0,1),M.cloth,g);
-    const b=mesh(new THREE.CylinderGeometry(.72,.72,.07,32,1,false,-Math.PI/2,Math.PI),M.cloth,g,0,.66,.78);b.rotation.x=.12;},
-  'Peci':g=>mesh(new THREE.CylinderGeometry(.74,.8,.48,40),M.dark,g,0,.9,-.05).rotation.x=-.12,
-  'Pita':g=>{const b=new THREE.Group();b.position.set(.62,.95,.45);b.rotation.z=-.45;g.add(b);
-    for(const s of[-1,1])ball(.22,M.cloth,b,s*.22,0,0,[1.2,.85,.5]);ball(.11,M.white,b,0,0,.05);}
-};
+const hats={Tanpa:null}; // topi ditambahkan skill threejs-character-aksesoris
+// TOPI
 const glasses={Tanpa:null}; // model kacamata ditambahkan skill threejs-character-aksesoris
 // KACAMATA
 const beards={'Polos':null,
@@ -299,7 +277,7 @@ const panel=document.getElementById('panel'),groups=[];
 function byGender(){
   const btns=[...panel.querySelectorAll('[data-k="Kepala"] button')];if(!btns.length)return;
   const ok=allowed();for(const b of btns)b.hidden=!ok.includes(b.textContent);
-  if(!ok.includes(me.hair))btns.find(b=>b.textContent===(me.male?ok[0]:me.age==='Lansia'?'Sanggul':'Hijab biasa')).click();
+  if(!ok.includes(me.hair))(btns.find(b=>b.textContent===(me.male?ok[0]:me.age==='Lansia'?'Sanggul':'Hijab biasa'))??btns.find(b=>b.textContent===ok[0])).click(); // tanpa skill fashion tidak ada hijab
 }
 function row(label,names,apply,start,colors){
   const d=document.createElement('div');d.className='row';d.innerHTML=`<b>${label}</b>`;panel.appendChild(d);d.dataset.k=label;
@@ -311,7 +289,7 @@ function row(label,names,apply,start,colors){
 row('Umur',Object.keys(AGE),n=>{const was=me.age;me.age=n;shape();byGender();
   if((n==='Lansia')!==(was==='Lansia'))panel.querySelectorAll('[data-k="Rambut"] button')[n==='Lansia'?4:0]?.click();},0);
 row('Gender',['Perempuan','Laki-laki'],n=>{me.male=n==='Laki-laki';shape();byGender();},0);
-row('Kepala',Object.keys(headwear),n=>{me.hair=n;swap('kepala',head,headwear[n]);},Object.keys(headwear).indexOf('Hijab biasa'));
+row('Kepala',Object.keys(headwear),n=>{me.hair=n;swap('kepala',head,headwear[n]);},Math.max(0,Object.keys(headwear).indexOf('Hijab biasa')));
 row('Baju',Object.keys(outfits),n=>{me.outfit=n;shape();},Math.max(0,Object.keys(outfits).indexOf('Gamis')));
 row('Topi',Object.keys(hats),n=>{hatOn=!['Tanpa','Pita'].includes(n);swap('topi',head,hats[n]);
   if(me.hair)swap('kepala',head,headwear[me.hair]);},0);

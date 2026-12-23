@@ -21,7 +21,8 @@ km = (skills / 'threejs-character-aksesoris/assets/kacamata.js').read_text(encod
 tas = (skills / 'threejs-character-aksesoris/assets/tas.js').read_text(encoding='utf-8')
 assert '// TAS' in js
 js = js.replace('// TAS', tas, 1)
-for tanda in ('// KACAMATA', '// UI', '// GERAK'):
+topi = (skills / 'threejs-character-aksesoris/assets/topi.js').read_text(encoding='utf-8')
+for tanda in ('// TOPI', '// KACAMATA', '// UI', '// GERAK'):
     if tanda not in html: sys.exit(f'penanda "{tanda}" tidak ada di chibi-wardrobe.html')
-html = html.replace('// KACAMATA', km, 1).replace('// UI', js + '\n// UI', 1).replace('// GERAK', ui + '// GERAK', 1)
+html = html.replace('// TOPI', topi, 1).replace('// KACAMATA', km, 1).replace('// UI', js + '\n// UI', 1).replace('// GERAK', ui + '// GERAK', 1)
 Path(sys.argv[1]).write_text(html, encoding='utf-8')

@@ -1,11 +1,11 @@
 ---
 name: threejs-character-fashion
-description: Pakaian untuk karakter chibi three.js yang bisa dicampur atau dipakai sepaket — atasan, celana, rok, outer (jaket, blazer, cardigan), sepatu, bentuk kepala, warna kulit, dan paket seperti seragam, kantor, koko, muslimah. Pakai saat menambah atau mengganti baju, sepatu, outfit, atau bentuk kepala karakter. Dipakai bersama threejs-character.
+description: Pakaian untuk karakter chibi three.js yang bisa dicampur atau dipakai sepaket — atasan, celana, rok, outer (jaket, blazer, cardigan), sepatu, kerudung, bentuk kepala, warna kulit, dan paket seperti seragam, kantor, koko, muslimah. Pakai saat menambah atau mengganti baju, sepatu, outfit, atau bentuk kepala karakter. Dipakai bersama threejs-character.
 ---
 
 # Fashion karakter
 
-Pelengkap `threejs-character` (harus terpasang bersebelahan). Dasi, jam, dan jepit ada di `threejs-character-aksesoris`.
+Pelengkap `threejs-character` (harus terpasang bersebelahan). Topi, kacamata, tas, dasi, jam, dan jepit ada di `threejs-character-aksesoris`.
 
 ## Pakai
 
@@ -15,6 +15,7 @@ Pelengkap `threejs-character` (harus terpasang bersebelahan). Dasi, jam, dan jep
 
 ## Menambah model
 
+- Kerudung ada di `assets/hijab.js` (`hood()` + lilitan dagu + `cape()`).
 - Gamis, Dress, Overall, dan baju bawaan lain ada di `assets/dasar.js`; tubuhnya milik `threejs-character`.
 - Data di `assets/fashion.js`: `atasan`, `bawahan`, `outer`, `sepatu`, `kepala`, `PAKET`. Model baru = satu entri.
 - Lapisan radius badan: atasan ≤ .55, outer ≥ .57. Outer terbuka di depan (`celah`) supaya atasan dan dasi terlihat.

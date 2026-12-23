@@ -1,6 +1,6 @@
 ---
 name: threejs-character-aksesoris
-description: Aksesori luar untuk karakter chibi three.js yang menempel rapi dan tidak ngambang — tas (ransel, sekolah, selempang, bahu, jinjing, belanja), kacamata (10 model), dasi, jam tangan, jepit rambut. Pakai saat menambah, memperbaiki, atau membuat aksesori baru pada karakter, termasuk keluhan aksesori melayang atau tembus. Dipakai bersama threejs-character.
+description: Aksesori luar untuk karakter chibi three.js yang menempel rapi dan tidak ngambang — tas (ransel, sekolah, selempang, bahu, jinjing, belanja), kacamata (10 model), dasi, jam tangan, jepit rambut, topi. Pakai saat menambah, memperbaiki, atau membuat aksesori baru pada karakter, termasuk keluhan aksesori melayang atau tembus. Dipakai bersama threejs-character.
 ---
 
 # Aksesori karakter
@@ -13,6 +13,10 @@ Pelengkap `threejs-character` (harus terpasang bersebelahan). Gaya tetap vinyl t
 - Di kode sendiri: sisipkan `assets/aksesoris.js` sesudah inti karakter, lalu `const aks = buatAksesoris(); aks.pasang({dasi: true, jam: true, jepit: true})`.
 - Drama 3D: `buatKarakter(THREE, scene, {aksesoris: {dasi: true}})`.
 - Panggil `pasang()` lagi setiap baju, kepala, topi, atau umur berubah.
+
+## Topi
+
+`assets/topi.js` mengisi `hats`: Bucket, Kupluk, Topi pet, Peci, Pita. Saat bertopi, inti memangkas rambut bagian atas (`hatOn`) supaya tidak tembus.
 
 ## Kacamata
 
@@ -28,7 +32,7 @@ Pelengkap `threejs-character` (harus terpasang bersebelahan). Gaya tetap vinyl t
 2. **Bentuk mengikuti lekuk.** Benda panjang (dasi, jepit, selempang, sabuk) dibuat dari banyak titik permukaan, bukan satu kotak atau kapsul.
 3. **Jarak dari permukaan kecil:** .015–.025. Lebih besar terlihat melayang, nol akan berkedip (z-fighting).
 4. **Melingkar kalau aslinya melingkar.** Jam, gelang, sabuk harus mengelilingi bagian tubuh, bukan tempelan di depan.
-5. **Jadi anak dari bagian yang bergerak:** dasi di `inner`, jam di `arms[1]`, jepit di `head`.
+5. **Jadi anak dari bagian yang bergerak:** dasi dan tas gendong di `inner`, jam di `arms[1]`, topi, kacamata, dan jepit di `head`, tas jinjing mengikuti tangan.
 6. **Yang tertutup jangan digambar:** jepit di bawah topi atau hijab.
 
 ## Cek

@@ -2,10 +2,10 @@
 
 ## Hierarki
 ```
-chibi (rotasi, lompat)
+chibi (hadap; skill action menambah grup gerak di bawahnya)
 ├── legs
 └── hips (y = hip)
-    ├── torso (scale W, ty, W) → inner (y = -0.55) → baju, lengan
+    ├── torso (scale W, ty, W) → inner (y = -0.55) → badan, leher, lengan, baju
     └── head (scale h, y = 1.05*ty + 0.76*h)
 ```
 Kepala sengaja di luar `torso` supaya tidak ikut melar.
@@ -31,12 +31,8 @@ Laki-laki: `W = w * 1.12`, lengan sedikit lebih panjang, mata × 0.9, rona pipi 
 - Badan (koordinat `inner`): pinggul y 0.55, bahu ≈ 1.52, leher 1.6.
 
 ## Resep
-- **Rambut / kerudung:** `shell(radius, bukaan, miring, ...)` = bola berlubang bundar di depan. Tepi atas dahi ≈ `bukaan - miring` radian: kecilkan untuk menurunkan poni.
-- **Kerudung:** `hood()` + `cape(panjang, lebar)`. Jubah mulai di y -0.62 (kepala) supaya menyambung dengan tudung. Variasi didapat dari panjang jubah plus lilitan (`tube`) atau ujung segitiga (kerucut 4 sisi yang dipipihkan).
+- **Rambut:** `shell(radius, bukaan, miring, ...)` = bola berlubang bundar di depan. Tepi atas dahi ≈ `bukaan - miring` radian: kecilkan untuk menurunkan poni.
 - **Rambut panjang:** silinder terbuka di sisi belakang. **Kepang:** deretan bola mengecil, digeser selang-seling. **Keriting:** bola tersebar spiral emas, area wajah dilewati.
-- **Baju:** `LatheGeometry` dari profil `[radius, y]`. Baju panjang menghitung ujung bawah dari `hip` supaya tetap sampai mata kaki di semua umur.
-- **Celana:** kaki memakai material `pants` (laki-laki atau atasan pendek); selain itu warna kulit.
-- **Kacamata:** ada di skill `threejs-character-aksesoris`; inti hanya menyediakan `glasses` kosong dan penanda KACAMATA.
 - **Lansia:** alis putih dan garis senyum, plus warna rambut abu-abu di preset.
 
 ## Rambut pria: sistem helai
@@ -47,14 +43,12 @@ Laki-laki: `W = w * 1.12`, lengan sedikit lebih panjang, mata × 0.9, rona pipi 
 - Saat bertopi (`hatOn`), bagian helai di atas elevasi 0.55 dibuang supaya tidak tembus.
 - Telinga hanya ditampilkan untuk laki-laki.
 
-## Rambut perempuan, lansia, dan hijab
-- Kamus per kelompok: `femaleHair`, `maleHair`, `kakekHair`, `nenekHair`, `hijab`. `allowed()` menentukan yang tampil menurut gender dan umur.
+## Rambut perempuan dan lansia
+- Kamus per kelompok: `femaleHair`, `maleHair`, `kakekHair`, `nenekHair`. `allowed()` menentukan yang tampil menurut gender dan umur. Kerudung (`hijab`) diisi skill fashion.
 - Blok bangun: `bangs()` poni, `curtain()` rambut jatuh (`len, wave, flare`), `bun()`, `tail()`, `curls()`, `bow()`. Model baru = kombinasi blok ini.
 - `strand()` menerima titik bebas untuk helai yang menjuntai di bawah kepala.
-- Hijab = `hood()` + `chin()` lilitan dagu + `cape()`.
 - Lansia memakai warna uban.
 
 ## Batasan yang diketahui
-- Lengan tidak punya siku, kaki belum bisa berjalan.
-- Baju lebar bisa ditembus lengan saat melambai.
-- Kerudung tidak ikut simulasi kain.
+- Lutut dan siku hanya menekuk lewat skill action (vertex ditekuk, bukan tulang).
+- Lengan bisa menembus baju lebar; rambut panjang tidak ikut fisika.
