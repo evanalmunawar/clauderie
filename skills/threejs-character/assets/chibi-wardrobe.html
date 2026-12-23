@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lemari Chibi</title>
+<meta name="claude:search" content="Karakter chibi 3D yang bisa didandani: ganti kerudung, rambut, topi, kacamata, baju, warna, dan ekspresi, lalu putar, lambai, atau lompat. Gaya mainan imut, dibuat dengan three.js.">
+<style>
+:root{--bg:#fdf1f4;--card:#fff;--ink:#3b2a3a;--on:#c9557a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1720;--card:#2a222f;--ink:#f4e8f0}}
+:root[data-theme="dark"]{--bg:#1d1720;--card:#2a222f;--ink:#f4e8f0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif;display:flex;flex-direction:column}
+#stage{flex:1;min-height:0;position:relative}
+canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+#panel{background:var(--card);border-radius:20px 20px 0 0;padding:10px 12px;max-height:44%;overflow:auto}
+.row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row b{min-width:76px}
+button{font:inherit;color:inherit;background:var(--bg);border:2px solid transparent;border-radius:99px;padding:5px 12px;white-space:nowrap;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--on)}
+.sw{width:28px;height:28px;padding:0;flex:none}
+#err{position:absolute;inset:0;display:none;place-content:center;text-align:center}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="stage"><p id="err">Perangkat ini tidak bisa menampilkan 3D.</p></div>
+<div id="panel"></div>
+<script type="module">
+import * as THREE from 'three';
+const stage=document.getElementById('stage');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
+catch(e){document.getElementById('err').style.display='grid';throw e;}
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,.1,100);
+scene.add(new THREE.HemisphereLight('#fff6f2','#8d6f86',2.2));
+const sun=new THREE.DirectionalLight('#fff',1.6);sun.position.set(3,4,5);scene.add(sun);
+
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});
+const M={skin:mat('#ffd7bd'),cloth:mat('#e86a92'),acc:mat('#8fb8de',{side:2}),hair:mat('#4a2f27',{side:2}),
+  dark:mat('#2b1d24',{roughness:.3}),white:mat('#fff'),mouth:mat('#a93b55'),pants:mat('#4b5575'),blush:mat('#ff9aa8',{transparent:true,opacity:.6})};
+const mesh=(g,m,parent,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o;};
+const ball=(r,m,p,x,y,z,s=[1,1,1])=>{const o=mesh(new THREE.SphereGeometry(r,32,24),m,p,x,y,z);o.scale.set(...s);return o;};
+const cap=(r,l,m,p,x,y,z)=>mesh(new THREE.CapsuleGeometry(r,l,8,16),m,p,x,y,z);
+const torus=(r,t,m,p,x,y,z,arc=Math.PI*2)=>mesh(new THREE.TorusGeometry(r,t,10,48,arc),m,p,x,y,z);
+const lathe=(pts,m,p)=>mesh(new THREE.LatheGeometry(pts.map(a=>new THREE.Vector2(...a)),40),m,p);
+// cangkang bola dengan bukaan bundar di depan (untuk rambut & kerudung)
+function shell(r,open,tilt,m,p){
+  const g=new THREE.SphereGeometry(r,48,32,0,Math.PI*2,open,Math.PI-open);
+  g.rotateX(Math.PI/2+tilt);return mesh(g,m,p);
+}
+
+const chibi=new THREE.Group(),head=new THREE.Group();
+scene.add(chibi);
+ball(1,M.skin,head,0,0,0);
+const shadow=mesh(new THREE.CircleGeometry(.95,40),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.14}),scene,0,-.02,0);
+shadow.rotation.x=-Math.PI/2;
+
+// wajah
+const onHead=(x,y,d=1)=>new THREE.Vector3(x,y,Math.sqrt(1-x*x-y*y)).multiplyScalar(d);
+const eyes=[-1,1].map(s=>{const g=new THREE.Group();g.position.copy(onHead(s*.34,-.08,.99));head.add(g);
+  const open=new THREE.Group(),happy=new THREE.Group();g.add(open,happy);
+  ball(.13,M.dark,open,0,0,0,[1,1.3,.45]);ball(.042,M.white,open,.04,.07,.06);
+  torus(.11,.028,M.dark,happy,0,-.02,.04,Math.PI);
+  ball(.13,M.blush,head,...onHead(s*.55,-.32,.985).toArray(),[1,.6,.25]).lookAt(onHead(s*.55,-.32,3));
+  return{g,open,happy};});
+const mouth=new THREE.Group();mouth.position.copy(onHead(0,-.38,1.005));head.add(mouth);
+const smile=torus(.12,.025,M.mouth,mouth,0,.05,0,Math.PI);smile.rotation.z=Math.PI;
+const oh=ball(.08,M.mouth,mouth,0,0,-.02,[1,1.2,.4]);
+const laugh=mesh(new THREE.CircleGeometry(.15,24,Math.PI,Math.PI),M.mouth,mouth,0,.05,.02);
+
+// badan: pinggul > torso (diskala) > isi, supaya proporsi bisa berubah
+const hips=new THREE.Group(),torso=new THREE.Group(),inner=new THREE.Group(),legs=new THREE.Group();
+chibi.add(hips,legs);hips.add(torso,head);torso.add(inner);inner.position.y=-.55;
+const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.48,1.3,0);a.rotation.z=s*.5;inner.add(a);
+  cap(.15,.35,M.cloth,a,0,-.25,0);ball(.16,M.skin,a,0,-.6,0);return a;});
+const AGE={Anak:{hip:.55,ty:1,w:1,h:1,eye:1},Remaja:{hip:.95,ty:1.22,w:1.02,h:.8,eye:.9},
+  Dewasa:{hip:1.3,ty:1.45,w:1.1,h:.7,eye:.78},Lansia:{hip:1.15,ty:1.35,w:1.14,h:.7,eye:.7}};
+const me={age:'Anak',male:false,outfit:'Gamis'};
+let A=AGE.Anak,W=1;
+const slot={};
+function swap(name,parent,build){
+  if(slot[name]){slot[name].traverse(o=>o.geometry?.dispose());slot[name].removeFromParent();}
+  const g=slot[name]=new THREE.Group();parent.add(g);build?.(g);
+}
+const outfits={
+  Dress:g=>lathe([[0,.55],[.82,.6],[.7,.8],[.42,1.25],[.34,1.55],[0,1.6]],M.cloth,g),
+  Gamis:g=>{const y=.55-(A.hip-.2)/A.ty;lathe([[0,y],[.8,y+.02],[.66,.6],[.45,1.25],[.36,1.55],[0,1.6]],M.cloth,g);},
+  Kaos:g=>{lathe([[0,.82],[.5,.85],[.52,1.2],[.38,1.52],[0,1.6]],M.cloth,g);
+    lathe([[0,.5],[.42,.55],[.5,.9],[0,.95]],M.pants,g);},
+  Kemeja:g=>{lathe([[0,.75],[.5,.78],[.47,1.2],[.39,1.52],[0,1.6]],M.cloth,g);
+    lathe([[0,.5],[.42,.55],[.5,.82],[0,.85]],M.pants,g);
+    for(const y of[.95,1.15,1.35])ball(.035,M.white,g,0,y,.5-(y-.95)*.2);
+    for(const s of[-1,1])cap(.05,.14,M.white,g,s*.13,1.48,.35).rotation.z=s*1;},
+  Koko:g=>{lathe([[0,.35],[.58,.38],[.48,1],[.38,1.52],[0,1.6]],M.cloth,g);
+    cap(.03,.6,M.acc,g,0,1.15,.48).rotation.x=-.18;torus(.33,.04,M.acc,g,0,1.53,0).rotation.x=Math.PI/2;},
+  Jas:g=>{lathe([[0,.65],[.54,.68],[.5,1.2],[.42,1.52],[0,1.6]],M.cloth,g);
+    lathe([[0,.5],[.42,.55],[.48,.75],[0,.78]],M.pants,g);
+    ball(.16,M.white,g,0,1.35,.39,[.8,1.5,.5]);cap(.045,.25,M.acc,g,0,1.28,.49).rotation.x=-.2;},
+  Overall:g=>{lathe([[0,.9],[.48,.95],[.45,1.3],[.36,1.52],[0,1.6]],M.white,g);
+    lathe([[0,.5],[.42,.55],[.54,.95],[.51,1.12],[0,1.13]],M.acc,g);
+    for(const s of[-1,1])cap(.055,.35,M.acc,g,s*.22,1.28,.42).rotation.x=-.3;}
+};
+// bahan kerudung: jubah bahu yang menyambung dari bawah dagu
+const cape=(g,len,w)=>lathe([[w,-len],[w*.96,-len+.18],[(w+.9)/2,-(len+.85)/2],[.93,-.82],[.86,-.62]],M.acc,g).scale.z=.84;
+function hood(g){const a=.9,t=.1,r=1.09;shell(r,a,t,M.acc,g);
+  torus(r*Math.sin(a),.045,M.acc,g,0,-r*Math.cos(a)*Math.sin(t),r*Math.cos(a)*Math.cos(t)).rotation.x=t;}
+const tube=(pts,r,m,g)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),32,r,12),m,g);
+const hair=g=>shell(1.08,1.1,.65,M.hair,g);
+const headwear={
+  'Bob':g=>shell(1.08,1.05,.65,M.hair,g),
+  'Cepol':g=>{shell(1.07,1.15,.72,M.hair,g);for(const s of[-1,1])ball(.38,M.hair,g,s*.82,.82,-.1);},
+  'Kuncir':g=>{shell(1.07,1.12,.7,M.hair,g);for(const s of[-1,1]){ball(.14,M.acc,g,s*1.05,.1,-.1);
+    ball(.32,M.hair,g,s*1.22,-.35,-.1,[1,1.6,1]);}},
+  'Pendek':g=>shell(1.05,1.3,.6,M.hair,g),
+  'Jambul':g=>{shell(1.05,1.3,.55,M.hair,g);
+    [[-.42,.78,.55,.2],[-.18,.9,.56,.27],[.1,.95,.55,.3],[.36,.88,.52,.24]].forEach(([x,y,z,r])=>ball(r,M.hair,g,x,y,z,[1,.9,.85]));},
+  'Panjang':g=>{hair(g);mesh(new THREE.CylinderGeometry(1.06,1.18,1.55,40,1,true,1.42,3.44),M.hair,g,0,-.75,0);},
+  'Kepang':g=>{hair(g);for(const s of[-1,1]){for(let i=0;i<7;i++)
+      ball(.24-i*.018,M.hair,g,s*(.98+i*.03)+(i%2?.05:-.05),-.3-i*.22,.2+i*.035,[1,.85,1]);
+    ball(.1,M.acc,g,s*1.19,-1.84,.45);}},
+  'Keriting':g=>{hair(g);for(let i=0;i<150;i++){const y=1-i/149*1.6,r=Math.sqrt(1-y*y),a=i*2.39996,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(!(z>.3&&y<.68))ball(.2,M.hair,g,x*1.1,y*1.1,z*1.1);}},
+  'Botak':null,
+  'Kerudung':g=>{hood(g);cape(g,1.3,1.15);},
+  'Pashmina':g=>{hood(g);cape(g,1.12,1.02);
+    tube([[-.82,-.55,.6],[-.3,-1.02,.9],[.35,-1,.92],[.82,-.68,.65],[.9,-.3,.2]],.14,M.acc,g);
+    tube([[-.55,-.85,.8],[-.62,-1.35,.92],[-.6,-1.95,.9]],.19,M.acc,g).scale.z=.95;},
+  'Segi empat':g=>{hood(g);cape(g,1.15,1.05);
+    const tip=mesh(new THREE.ConeGeometry(.82,1,4),M.acc,g,0,-1.3,.72);tip.rotation.x=Math.PI;tip.scale.z=.3;
+    ball(.07,M.white,g,0,-.98,.99);},
+  'Khimar':g=>{hood(g);cape(g,2.15,1.5);}
+};
+const hats={
+  'Tanpa':null,
+  'Kupluk':g=>{mesh(new THREE.SphereGeometry(1.15,40,20,0,Math.PI*2,0,1.05),M.cloth,g);
+    torus(1.15*Math.sin(1.05),.08,M.white,g,0,1.15*Math.cos(1.05),0).rotation.x=Math.PI/2;
+    ball(.2,M.white,g,0,1.25,0);},
+  'Topi pet':g=>{mesh(new THREE.SphereGeometry(1.16,40,20,0,Math.PI*2,0,1),M.cloth,g);
+    const b=mesh(new THREE.CylinderGeometry(.72,.72,.07,32,1,false,-Math.PI/2,Math.PI),M.cloth,g,0,.66,.78);b.rotation.x=.12;},
+  'Peci':g=>mesh(new THREE.CylinderGeometry(.74,.8,.48,40),M.dark,g,0,.9,-.05).rotation.x=-.12,
+  'Pita':g=>{const b=new THREE.Group();b.position.set(.62,.95,.45);b.rotation.z=-.45;g.add(b);
+    for(const s of[-1,1])ball(.22,M.cloth,b,s*.22,0,0,[1.2,.85,.5]);ball(.11,M.white,b,0,0,.05);}
+};
+// gagang: dari tepi lensa ke arah telinga
+const temples=g=>{for(const s of[-1,1])tube([[s*.57,-.07,1.1],[s*.78,-.06,.72],[s*.99,-.08,.05]],.022,M.dark,g);};
+const glasses={
+  'Tanpa':null,
+  'Bulat':g=>{temples(g);for(const s of[-1,1])torus(.22,.025,M.dark,g,s*.34,-.08,1.1);torus(.12,.022,M.dark,g,0,-.08,1.1,Math.PI);},
+  'Kotak':g=>{temples(g);for(const s of[-1,1])mesh(new THREE.TorusGeometry(.26,.03,8,4).rotateZ(Math.PI/4),M.dark,g,s*.36,-.08,1.1);
+    cap(.022,.14,M.dark,g,0,-.04,1.1).rotation.z=Math.PI/2;}
+};
+const beards={'Polos':null,
+  'Kumis':g=>{for(const s of[-1,1])cap(.045,.16,M.hair,g,s*.11,-.27,.98).rotation.z=Math.PI/2+s*.25;},
+  'Janggut':g=>{for(let row=0;row<3;row++){const y=-.55-row*.13,n=7-row;
+    for(let i=0;i<n;i++){const x=(i/(n-1)-.5)*(.95-row*.22);ball(.12,M.hair,g,...onHead(x,y,.99).toArray(),[1,1,.7]);}}}
+};
+// ciri lansia: alis putih dan garis senyum
+const aged=g=>{for(const s of[-1,1]){
+  cap(.03,.15,M.white,g,...onHead(s*.34,.14,1.02).toArray()).rotation.z=Math.PI/2-s*.15;
+  cap(.011,.13,M.mouth,g,...onHead(s*.25,-.34,1.004).toArray()).rotation.z=s*.55;}};
+function shape(){
+  A=AGE[me.age];W=A.w*(me.male?1.12:1);
+  M.blush.visible=!me.male||me.age==='Anak';
+  hips.position.y=A.hip;head.scale.setScalar(A.h);head.position.y=1.05*A.ty+.76*A.h;
+  arms.forEach((a,i)=>a.scale.set(1,me.male?1.08:1,1));
+  for(const e of eyes)e.g.scale.setScalar(A.eye*(me.male?.9:1));
+  const pant=me.male||['Kaos','Kemeja','Jas'].includes(me.outfit);
+  swap('kaki',legs,g=>{for(const s of[-1,1]){const x=s*.24*W;
+    cap(.17,Math.max(.05,A.hip-.3),pant?M.pants:M.skin,g,x,(A.hip+.15)/2,0);ball(.22,M.dark,g,x,.13,.08,[1,.65,1.35]);}});
+  swap('baju',inner,outfits[me.outfit]);
+  swap('usia',head,me.age==='Lansia'?aged:null);
+}
+function face(n){
+  smile.visible=n==='Senyum';oh.visible=n==='Kaget';laugh.visible=n==='Senang';
+  for(const e of eyes){e.open.visible=n!=='Senang';e.happy.visible=n==='Senang';}
+}
+
+// UI
+const panel=document.getElementById('panel'),groups=[];
+function row(label,names,apply,start,colors){
+  const d=document.createElement('div');d.className='row';d.innerHTML=`<b>${label}</b>`;panel.appendChild(d);d.dataset.k=label;
+  const btns=names.map(n=>{const b=document.createElement('button');
+    if(colors){b.className='sw';b.style.background=n;b.setAttribute('aria-label',label+' '+n);}else b.textContent=n;
+    b.onclick=()=>{apply(n);btns.forEach(x=>x.setAttribute('aria-pressed',x===b));};d.appendChild(b);return b;});
+  btns[start].click();groups.push(btns);
+}
+row('Umur',Object.keys(AGE),n=>{me.age=n;shape();},0);
+row('Gender',['Perempuan','Laki-laki'],n=>{me.male=n==='Laki-laki';shape();},0);
+row('Kepala',Object.keys(headwear),n=>swap('kepala',head,headwear[n]),Object.keys(headwear).indexOf('Kerudung'));
+row('Baju',Object.keys(outfits),n=>{me.outfit=n;shape();},1);
+row('Topi',Object.keys(hats),n=>swap('topi',head,hats[n]),0);
+row('Kumis',Object.keys(beards),n=>swap('kumis',head,beards[n]),0);
+row('Kacamata',Object.keys(glasses),n=>swap('kacamata',head,glasses[n]),0);
+row('Ekspresi',['Senyum','Senang','Kaget'],face,0);
+const color=m=>c=>m.color.set(c);
+row('Warna baju',['#e86a92','#6c63b5','#3f9d8f','#f2a541','#40455a'],color(M.cloth),0,true);
+row('Warna aksen',['#8fb8de','#f4c7d3','#a8c69f','#f6e3b4','#5b4b6e'],color(M.acc),0,true);
+row('Rambut',['#4a2f27','#1f1b24','#c4813f','#d9668a','#b9b6bd'],color(M.hair),0,true);
+
+// preset NPC: umur, gender, kepala, baju, topi, kumis, kacamata, warna baju, aksen, rambut
+const NPC={
+  'Anak SD':['Anak','Laki-laki','Jambul','Kemeja','Tanpa','Polos','Tanpa',4,3,1],
+  'Mahasiswi':['Remaja','Perempuan','Pashmina','Kemeja','Tanpa','Polos','Bulat',2,1,0],
+  'Bu Guru':['Dewasa','Perempuan','Segi empat','Gamis','Tanpa','Polos','Kotak',1,4,0],
+  'Pak Ustadz':['Dewasa','Laki-laki','Pendek','Koko','Peci','Janggut','Tanpa',2,3,1],
+  'Pak Kantor':['Dewasa','Laki-laki','Pendek','Jas','Tanpa','Kumis','Kotak',4,0,1],
+  'Nenek':['Lansia','Perempuan','Khimar','Gamis','Tanpa','Polos','Bulat',3,2,4],
+  'Kakek':['Lansia','Laki-laki','Botak','Koko','Peci','Janggut','Bulat',4,3,4]};
+const keys=['Umur','Gender','Kepala','Baju','Topi','Kumis','Kacamata','Warna baju','Warna aksen','Rambut'];
+const pick=(k,v)=>{const b=[...panel.querySelector(`[data-k="${k}"]`).querySelectorAll('button')];
+  (typeof v==='number'?b[v]:b.find(x=>x.textContent===v)).click();};
+row('NPC',Object.keys(NPC),n=>NPC[n].forEach((v,i)=>pick(keys[i],v)),2);
+panel.prepend(panel.lastChild);
+const any=a=>a[Math.random()*a.length|0];
+function random(){
+  const male=Math.random()<.5;
+  [any(Object.keys(AGE)),male?'Laki-laki':'Perempuan',
+   any(male?['Pendek','Jambul','Keriting','Botak']:['Bob','Cepol','Kuncir','Panjang','Kepang','Keriting','Kerudung','Pashmina','Segi empat','Khimar']),
+   any(male?['Kaos','Kemeja','Koko','Jas']:['Dress','Gamis','Kaos','Overall','Kemeja']),
+   any(male?['Tanpa','Peci','Topi pet']:['Tanpa','Tanpa','Pita']),'Polos',any(['Tanpa','Bulat','Kotak']),
+   Math.random()*5|0,Math.random()*5|0,Math.random()*4|0].forEach((v,i)=>pick(keys[i],v));
+}
+let jump=0,jv=0,wave=0,yaw=0,lx=0,ly=0,down=null,t=0;
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const act=document.createElement('div');act.className='row';panel.prepend(act);
+for(const[n,fn]of[['👋 Lambai',()=>wave=1.8],['⤴ Lompat',()=>{if(jump===0)jv=5;}],
+  ['🎲 Acak NPC',random]]){
+  const b=document.createElement('button');b.textContent=n;b.onclick=fn;act.appendChild(b);}
+const el=renderer.domElement;
+el.onpointerdown=e=>{down={x:e.clientX,last:e.clientX};el.setPointerCapture(e.pointerId);};
+el.onpointermove=e=>{const r=el.getBoundingClientRect();
+  lx=(e.clientX-r.left)/r.width*2-1;ly=(e.clientY-r.top)/r.height*2-1;
+  if(down){yaw+=(e.clientX-down.last)*.01;down.last=e.clientX;}};
+el.onpointerup=e=>{if(down&&Math.abs(e.clientX-down.x)<6)wave=1.8;down=null;};
+el.onpointercancel=()=>down=null;
+
+new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);
+  camera.aspect=w/h;const tan=Math.tan(THREE.MathUtils.degToRad(15));
+  const z=Math.max(2.55/tan,1.6/(tan*camera.aspect));
+  camera.position.set(0,2.6,z);camera.lookAt(0,2.2,0);camera.updateProjectionMatrix();}).observe(stage);
+
+const damp=THREE.MathUtils.damp,timer=new THREE.Timer();timer.connect(document);
+renderer.setAnimationLoop(time=>{
+  timer.update(time);const dt=Math.min(timer.getDelta(),1/30),m=still.matches?0:1;t+=dt;
+  chibi.rotation.y=damp(chibi.rotation.y,yaw,10,dt);
+  if(jump>0||jv>0){jv-=14*dt;jump=Math.max(0,jump+jv*dt);if(jump===0)jv=0;}
+  chibi.position.y=jump;shadow.scale.setScalar(1-Math.min(jump,1)*.35);
+  const breath=Math.sin(t*2.4)*.018*m;
+  torso.scale.set(W,A.ty*(1+breath),W);
+  head.rotation.y=damp(head.rotation.y,lx*.45,6,dt);
+  head.rotation.x=damp(head.rotation.x,ly*.18,6,dt);
+  head.rotation.z=Math.sin(t*1.2)*.035*m;
+  wave=Math.max(0,wave-dt);
+  arms[1].rotation.z=damp(arms[1].rotation.z,wave?2.4+Math.sin(t*14)*.3:.5,12,dt);
+  const blink=m&&t%3.6<.12?.12:1;
+  for(const e of eyes)e.open.scale.y=blink;
+  renderer.render(scene,camera);
+});
+</script>
+</body>
+</html>

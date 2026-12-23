@@ -22,6 +22,7 @@ Repo ini akan terus bertambah skill-nya seiring waktu, nggak cuma soal desain �
 | [`design-revision-flow`](skills/design-revision-flow/SKILL.md) | Saat user komplain satu elemen spesifik di desain yang sudah ada (misal "CTA jangan card") — menawarkan beberapa varian ringan lewat satu artifact dengan toggle, bukan langsung redesain total. |
 | [`design-family`](skills/design-family/SKILL.md) | Saat user mau bikin produk/halaman baru yang jadi "turunan" dari desain yang sudah ada — DNA (warna, font, spacing, navbar/footer) dipertahankan, tapi layout dan section isi boleh disesuaikan total untuk kebutuhan produk baru. |
 | [`threejs-motion`](skills/threejs-motion/SKILL.md) | Saat membuat visual 3D atau motion dengan three.js — animasi, interaksi, model, lighting/shader, visualisasi/simulasi, dan performa di HP. |
+| [`threejs-character`](skills/threejs-character/SKILL.md) | Saat membuat karakter/NPC 3D gaya chibi — varian umur dan gender, rambut, kerudung, baju, aksesori, dan ekspresi. |
 
 Tiga skill desain ini saling melengkapi dan dirancang untuk dipakai bersama skill `frontend-design` bawaan Claude (bukan pengganti).
 
@@ -79,6 +80,10 @@ Sistem plugin di atas khusus Claude Code. Di claude.ai, upload isi salah satu fo
 │   │   └── SKILL.md
 │   ├── design-family/
 │   │   └── SKILL.md
+│   ├── threejs-character/
+│   │   ├── SKILL.md
+│   │   ├── references/
+│   │   └── assets/
 │   └── threejs-motion/
 │       ├── SKILL.md
 │       ├── references/

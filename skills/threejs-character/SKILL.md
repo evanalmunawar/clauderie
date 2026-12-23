@@ -1,0 +1,29 @@
+---
+name: threejs-character
+description: Membuat karakter 3D bergaya chibi/mainan dengan three.js dari bentuk dasar tanpa file model — varian umur dan gender, rambut, kerudung, topi, kacamata, baju, ekspresi, animasi, dan preset NPC. Pakai setiap kali diminta membuat karakter, avatar, maskot, NPC, atau karakter yang bisa didandani, walau user tidak menyebut "three.js".
+---
+
+# Karakter three.js
+
+Gaya: vinyl toy. Kepala bulat, badan sederhana, warna rata, wajah kecil di bagian depan. Semua dari geometry bawaan.
+
+## Alur
+
+1. Baca `assets/chibi-wardrobe.html`. Itu implementasi lengkap yang jadi acuan gaya; pakai ulang fungsinya, jangan tulis dari nol.
+2. Tentukan kebutuhan: satu karakter, beberapa NPC, atau halaman ganti baju. Ambil hanya bagian yang perlu; panel UI tidak ikut kalau tidak diminta.
+3. Untuk menambah model baju, rambut, kerudung, atau aksesori, baca `references/anatomy.md`.
+4. Cek dari depan, samping, **dan belakang**, di umur Anak dan Dewasa. Bagian kepala yang pas di anak bisa tembus bahu di dewasa. Kalau tidak bisa menjalankan browser, bilang belum diverifikasi.
+
+Gaya lain (realistis, anime detail, model glTF) di luar cakupan skill ini.
+
+## Prinsip
+
+- Karakter adalah **data**: `{umur, gender, kepala, baju, topi, kumis, kacamata, warna}`. NPC baru = objek baru, bukan kode baru.
+- Tiap bagian adalah fungsi `g => {...}` dalam satu kamus; diganti lewat `swap()` yang men-dispose geometry lama.
+- Material dipakai bersama per peran (`skin, cloth, acc, hair, pants`), jadi ganti warna cukup `material.color.set()`.
+
+## Banyak NPC dalam satu scene
+
+Demo ini untuk **satu** karakter: material dan `slot` bersifat global. Untuk beberapa karakter, bungkus jadi `createCharacter(config)` yang punya `slot` dan material warnanya sendiri, lalu kembalikan `{group, update(dt), dispose()}`. Geometry yang sama sebaiknya di-cache. Satu karakter bisa puluhan sampai ratusan mesh (keriting paling berat), jadi untuk kerumunan gabungkan geometry per material dan cek `renderer.info.render.calls`.
+
+Gerak (damping, delta time, reduced motion): ikuti skill `threejs-motion` kalau terpasang.
