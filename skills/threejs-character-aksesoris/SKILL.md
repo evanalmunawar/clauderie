@@ -1,6 +1,6 @@
 ---
 name: threejs-character-aksesoris
-description: Aksesori luar untuk karakter chibi three.js yang menempel rapi dan tidak ngambang — dasi, jam tangan, jepit rambut. Pakai saat menambah, memperbaiki, atau membuat aksesori baru pada karakter, termasuk keluhan aksesori melayang atau tembus. Dipakai bersama threejs-character.
+description: Aksesori luar untuk karakter chibi three.js yang menempel rapi dan tidak ngambang — kacamata (10 model), dasi, jam tangan, jepit rambut. Pakai saat menambah, memperbaiki, atau membuat aksesori baru pada karakter, termasuk keluhan aksesori melayang atau tembus. Dipakai bersama threejs-character.
 ---
 
 # Aksesori karakter
@@ -13,6 +13,10 @@ Pelengkap `threejs-character` (harus terpasang bersebelahan). Gaya tetap vinyl t
 - Di kode sendiri: sisipkan `assets/aksesoris.js` sesudah inti karakter, lalu `const aks = buatAksesoris(); aks.pasang({dasi: true, jam: true, jepit: true})`.
 - Drama 3D: `buatKarakter(THREE, scene, {aksesoris: {dasi: true}})`.
 - Panggil `pasang()` lagi setiap baju, kepala, topi, atau umur berubah.
+
+## Kacamata
+
+`assets/kacamata.js` mengisi `glasses`: Oval, Bulat, Kotak, Wayfarer, Cat eye, Aviator, Browline, Tanpa bingkai, Baca, Hitam. Model baru = satu entri `model({...})`. Pilih lewat baris Kacamata di demo, atau `cfg.kacamata` dan `cfg.warnaBingkai` di drama 3D. Gagang berjarak sekitar 1.11 dari pusat kepala supaya lewat di atas telinga dan hijab.
 
 ## Aturan menempel
 

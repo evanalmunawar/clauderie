@@ -36,7 +36,7 @@ Laki-laki: `W = w * 1.12`, lengan sedikit lebih panjang, mata × 0.9, rona pipi 
 - **Rambut panjang:** silinder terbuka di sisi belakang. **Kepang:** deretan bola mengecil, digeser selang-seling. **Keriting:** bola tersebar spiral emas, area wajah dilewati.
 - **Baju:** `LatheGeometry` dari profil `[radius, y]`. Baju panjang menghitung ujung bawah dari `hip` supaya tetap sampai mata kaki di semua umur.
 - **Celana:** kaki memakai material `pants` (laki-laki atau atasan pendek); selain itu warna kulit.
-- **Kacamata:** lensa torus di z 1.1 + gagang `tube` ke arah telinga.
+- **Kacamata:** ada di skill `threejs-character-aksesoris`; inti hanya menyediakan `glasses` kosong dan penanda KACAMATA.
 - **Lansia:** alis putih dan garis senyum, plus warna rambut abu-abu di preset.
 
 ## Rambut pria: sistem helai

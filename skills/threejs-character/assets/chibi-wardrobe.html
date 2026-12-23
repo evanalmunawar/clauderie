@@ -262,15 +262,8 @@ const hats={
   'Pita':g=>{const b=new THREE.Group();b.position.set(.62,.95,.45);b.rotation.z=-.45;g.add(b);
     for(const s of[-1,1])ball(.22,M.cloth,b,s*.22,0,0,[1.2,.85,.5]);ball(.11,M.white,b,0,0,.05);}
 };
-// gagang: dari tepi lensa ke arah telinga
-const temples=g=>{for(const s of[-1,1])tube([[s*.57,-.07,1.1],[s*.78,-.06,.72],[s*.99,-.08,.05]],.022,M.dark,g);};
-const glasses={
-  'Tanpa':null,
-  'Oval':g=>{temples(g);for(const s of[-1,1])torus(.2,.025,M.dark,g,s*.34,-.08,1.1).scale.set(1.3,.85,1);torus(.1,.022,M.dark,g,0,-.08,1.1,Math.PI);},
-  'Bulat':g=>{temples(g);for(const s of[-1,1])torus(.22,.025,M.dark,g,s*.34,-.08,1.1);torus(.12,.022,M.dark,g,0,-.08,1.1,Math.PI);},
-  'Kotak':g=>{temples(g);for(const s of[-1,1])mesh(new THREE.TorusGeometry(.26,.03,8,4).rotateZ(Math.PI/4),M.dark,g,s*.36,-.08,1.1);
-    cap(.022,.14,M.dark,g,0,-.04,1.1).rotation.z=Math.PI/2;}
-};
+const glasses={Tanpa:null}; // model kacamata ditambahkan skill threejs-character-aksesoris
+// KACAMATA
 const beards={'Polos':null,
   'Kumis':g=>{for(const s of[-1,1])cap(.045,.16,M.hair,g,s*.11,-.27,.98).rotation.z=Math.PI/2+s*.25;},
   'Janggut':g=>{for(let row=0;row<3;row++){const y=-.55-row*.13,n=7-row;

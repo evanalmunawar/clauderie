@@ -1,6 +1,6 @@
 ---
 name: threejs-character
-description: Induk karakter 3D chibi/mainan three.js dari bentuk dasar tanpa file model — tubuh manekin polos berlutut dan bersiku, varian umur dan gender, mata, mulut, rambut, kerudung, topi, kacamata, ekspresi, dan preset NPC. Pakai setiap kali diminta membuat karakter, avatar, maskot, atau NPC, walau user tidak menyebut "three.js".
+description: Induk karakter 3D chibi/mainan three.js dari bentuk dasar tanpa file model — tubuh manekin polos berlutut dan bersiku, varian umur dan gender, mata, mulut, rambut, kerudung, topi, ekspresi, dan preset NPC. Pakai setiap kali diminta membuat karakter, avatar, maskot, atau NPC, walau user tidak menyebut "three.js".
 ---
 
 # Karakter three.js

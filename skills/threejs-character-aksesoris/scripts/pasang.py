@@ -13,8 +13,10 @@ for(const [k,n] of [['dasi','Dasi'],['jam','Jam tangan'],['jepit','Jepit rambut'
   b.onclick=()=>{pakai[k]=!pakai[k];b.setAttribute('aria-pressed',String(pakai[k]));};barisAks.appendChild(b);}
 // tombol lain mengubah model; klik naik ke panel sesudahnya, lalu aksesori dipasang ulang
 panel.addEventListener('click',()=>aks.pasang(pakai));
+row('Warna bingkai',['#2b2630','#7a4a2e','#b3242f','#3b5378','#d9668a'],c=>M.bingkai.color.set(c),0,true);
 '''
-for tanda in ('// UI', '// GERAK'):
+km = (skills / 'threejs-character-aksesoris/assets/kacamata.js').read_text(encoding='utf-8')
+for tanda in ('// KACAMATA', '// UI', '// GERAK'):
     if tanda not in html: sys.exit(f'penanda "{tanda}" tidak ada di chibi-wardrobe.html')
-html = html.replace('// UI', js + '\n// UI', 1).replace('// GERAK', ui + '// GERAK', 1)
+html = html.replace('// KACAMATA', km, 1).replace('// UI', js + '\n// UI', 1).replace('// GERAK', ui + '// GERAK', 1)
 Path(sys.argv[1]).write_text(html, encoding='utf-8')

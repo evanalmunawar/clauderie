@@ -32,6 +32,8 @@ return {group: chibi, head, pose(t, {bicara = false, kaget = false, senang = fal
 # aksesori opsional: hanya ikut kalau skill-nya terpasang bersebelahan; disisipkan di dalam buatKarakter
 aks = Path(__file__).resolve().parents[2] / 'threejs-character-aksesoris/assets/aksesoris.js'
 if aks.exists():
+    js = js.replace('// KACAMATA', (aks.parent / 'kacamata.js').read_text(encoding='utf-8'), 1)
+    js = js.replace('face(\'Senyum\');\n', 'face(\'Senyum\');\nif (cfg.warnaBingkai) M.bingkai.color.set(cfg.warnaBingkai);\n', 1)
     tanda = 'shadow.removeFromParent();'
     js = js.replace(tanda, aks.read_text(encoding='utf-8') + 'if (cfg.aksesoris) buatAksesoris().pasang(cfg.aksesoris);\n' + tanda, 1)
 # fashion juga opsional, dan harus dipasang sebelum aksesori
