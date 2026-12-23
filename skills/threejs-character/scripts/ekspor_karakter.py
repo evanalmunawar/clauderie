@@ -29,4 +29,9 @@ return {group: chibi, head, pose(t, {bicara = false, kaget = false, senang = fal
 }};
 }
 '''
+# aksesori opsional: hanya ikut kalau skill-nya terpasang bersebelahan; disisipkan di dalam buatKarakter
+aks = Path(__file__).resolve().parents[2] / 'threejs-character-aksesoris/assets/aksesoris.js'
+if aks.exists():
+    tanda = 'shadow.removeFromParent();'
+    js = js.replace(tanda, aks.read_text(encoding='utf-8') + 'if (cfg.aksesoris) buatAksesoris().pasang(cfg.aksesoris);\n' + tanda, 1)
 Path(sys.argv[1]).write_text(js, encoding='utf-8')

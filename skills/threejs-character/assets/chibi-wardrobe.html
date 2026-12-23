@@ -211,7 +211,12 @@ const femaleHair={
   'Double bun':g=>{base(g);bangs(g,.45,.55);for(const s of[-1,1])bun(g,[s*1.9,.95,1.33],.34);},
   'Messy bun':g=>{fan(g,{front:.5,side:.1,back:-.4,sweep:part,mess:.5,lift:.06,thick:.13});bun(g,[2.9,1.2,1.4],.42);
     for(const s of[-1,1])lock(g,[[s*.75,.7,1.1],[s*1.1,.0,1.16],[s*.95,-.75,1.1]],.06);},
-  'Jepit':g=>{base(g);bangs(g,.45,.7);curtain(g,{len:1.5,wave:.05});const c=cap(.05,.28,M.white,g,...sph([-.62,.52,1.3]).toArray());c.rotation.z=1.2;}
+  'Jepit':g=>{base(g);bangs(g,.45,.7);curtain(g,{len:1.5,wave:.05});// cari permukaan rambut supaya jepitnya menempel, bukan melayang di radius tetap
+    const d=sph([-.85,.55,1]),ray=new THREE.Raycaster(d.clone().multiplyScalar(3),d.clone().negate());g.updateMatrixWorld(true);
+    const lokal=g.matrixWorld.clone().invert(),h=ray.ray.clone().applyMatrix4(g.matrixWorld);ray.ray.copy(h);
+    const kena=ray.intersectObjects(g.children,false)[0],r=kena?kena.point.applyMatrix4(lokal).length():1.1;
+    const c=cap(.035,.2,M.white,g,...d.clone().multiplyScalar(r+.015).toArray());c.userData.jepitBawaan=true;
+    c.lookAt(g.localToWorld(d.clone().multiplyScalar(3)));c.rotateZ(1.2);}
 };
 const kakekHair={
   'Sisir belakang':slick,

@@ -14,6 +14,8 @@ Gaya: vinyl toy. Kepala bulat, badan sederhana, warna rata, wajah kecil di bagia
 3. Untuk menambah model baju, rambut, kerudung, atau aksesori, baca `references/anatomy.md`.
 4. Cek dari depan, samping, **dan belakang**, di umur Anak dan Dewasa. Bagian kepala yang pas di anak bisa tembus bahu di dewasa. Kalau tidak bisa menjalankan browser, bilang belum diverifikasi.
 
+Dasi, jam tangan, jepit rambut, dan aksesori lain yang harus menempel rapi: pakai skill `threejs-character-aksesoris`.
+
 Gaya lain (realistis, anime detail, model glTF) di luar cakupan skill ini.
 
 ## Prinsip

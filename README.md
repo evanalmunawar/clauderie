@@ -23,6 +23,7 @@ Repo ini akan terus bertambah skill-nya seiring waktu, nggak cuma soal desain �
 | [`design-family`](skills/design-family/SKILL.md) | Saat user mau bikin produk/halaman baru yang jadi "turunan" dari desain yang sudah ada — DNA (warna, font, spacing, navbar/footer) dipertahankan, tapi layout dan section isi boleh disesuaikan total untuk kebutuhan produk baru. |
 | [`threejs-motion`](skills/threejs-motion/SKILL.md) | Saat membuat visual 3D atau motion dengan three.js — animasi, interaksi, model, lighting/shader, visualisasi/simulasi, dan performa di HP. |
 | [`threejs-character`](skills/threejs-character/SKILL.md) | Saat membuat karakter/NPC 3D gaya chibi — varian umur dan gender, rambut, kerudung, baju, aksesori, dan ekspresi. |
+| [`threejs-character-aksesoris`](skills/threejs-character-aksesoris/SKILL.md) | Saat menambah dasi, jam tangan, atau jepit rambut yang menempel rapi pada karakter. |
 | [`drama-3d`](skills/drama-3d/SKILL.md) | Peta: membuat video drama/cerita 3D (MP4), mengatur skill di bawah. |
 | [`naskah-drama-3d`](skills/naskah-drama-3d/SKILL.md) | Naskah dan dialog multi-pemeran. |
 | [`set-drama-3d`](skills/set-drama-3d/SKILL.md) | Tempat, cuaca, dan kamera. |
