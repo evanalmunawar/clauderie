@@ -16,6 +16,7 @@ canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
 #panel{background:var(--card);border-radius:20px 20px 0 0;padding:10px 12px;max-height:44%;overflow:auto}
 .row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
 .row b{min-width:76px}
+button[hidden]{display:none}
 button{font:inherit;color:inherit;background:var(--bg);border:2px solid transparent;border-radius:99px;padding:5px 12px;white-space:nowrap;cursor:pointer}
 button[aria-pressed="true"]{border-color:var(--on)}
 .sw{width:28px;height:28px;padding:0;flex:none}
@@ -109,14 +110,76 @@ function hood(g){const a=.9,t=.1,r=1.09;shell(r,a,t,M.acc,g);
   torus(r*Math.sin(a),.045,M.acc,g,0,-r*Math.cos(a)*Math.sin(t),r*Math.cos(a)*Math.cos(t)).rotation.x=t;}
 const tube=(pts,r,m,g)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),32,r,12),m,g);
 const hair=g=>shell(1.08,1.1,.65,M.hair,g);
+// ---- rambut pria: helai meruncing yang menempel di kepala ----
+let hatOn=false;
+const sph=([az,el,r])=>new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(r);
+function lock(g,pts,thick){
+  if(hatOn)pts=pts.filter(q=>q[1]<.55); // di bawah topi hanya ujung yang terlihat
+  if(pts.length<2)return;
+  const c=new THREE.CatmullRomCurve3(pts.map(sph)),geo=new THREE.TubeGeometry(c,14,thick*1.22,8);
+  const pos=geo.attributes.position,v=new THREE.Vector3(),o=new THREE.Vector3();
+  for(let i=0;i<=14;i++){c.getPointAt(i/14,o);const f=Math.sin(Math.PI*(.25+.75*i/14));
+    for(let j=0;j<=8;j++){const k=i*9+j;v.fromBufferAttribute(pos,k).sub(o).multiplyScalar(f).add(o);pos.setXYZ(k,v.x,v.y,v.z);}}
+  geo.computeVertexNormals();mesh(geo,M.hair,g);
+}
+// lapisan dasar dengan garis rambut: dahi, cambang, belakang telinga, tengkuk
+const line=[[0,.72],[.7,.66],[1.15,.42],[1.35,-.05],[1.55,.14],[1.95,-.3],[2.5,-.55],[3.15,-.62]];
+function scalp(g,r){
+  const geo=new THREE.SphereGeometry(r,64,20),pos=geo.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);
+    const az=Math.atan2(v.x,v.z),a=Math.abs(az),k=Math.max(1,line.findIndex(q=>q[0]>=a));
+    const[[a0,e0],[a1,e1]]=[line[k-1],line[k]],low=e0+(e1-e0)*(a-a0)/(a1-a0);
+    const el=low+(Math.asin(v.y/r)+Math.PI/2)/Math.PI*(Math.PI/2-low),q=sph([az,el,r]);pos.setXYZ(i,q.x,q.y,q.z);}
+  geo.computeVertexNormals();mesh(geo,M.hair,g);
+}
+const rnd=i=>Math.sin(i*91.7)*.5; // acak yang bisa diulang
+// helai menyebar dari pusaran di ubun-ubun
+function fan(g,{n=18,front=.65,side=.15,back=-.45,sweep=()=>0,lift=.05,thick=.17,mess=0,wave=0,flare=0}){
+  scalp(g,1.045);
+  for(let i=0;i<n;i++){
+    const az=-Math.PI+(i+.5)*2*Math.PI/n,a=Math.abs(az),sw=sweep(az)+rnd(i)*mess;
+    const tip=(a<.95?front-.08:a<1.9?side:back)+rnd(i+7)*mess*.6;
+    lock(g,[[az-sw*.6,1.45,1.03],[az-sw*.2+wave,(1.45+tip)/2+.12,1.14+lift],[az+sw*.6-wave,tip+.22,1.13+lift],[az+sw,tip,1.08+flare]],thick);
+  }
+  for(let i=0;i<7;i++){const az=i*.9-2.7;lock(g,[[az,1.5,1.05],[az+.5+rnd(i)*mess,1.05,1.14+lift],[az+.9,.82,1.1+lift]],thick*.9);}
+}
+function slick(g){
+  scalp(g,1.045);
+  for(let i=-5;i<=5;i++){const x=i*.19;lock(g,[[x*1.15,.72,1.03],[x,1.15,1.17],[Math.PI-x,1.05,1.13],[Math.PI-x*1.2,.25,1.04]],.15);}
+}
+const maleHair={
+  'Pendek rapi':g=>fan(g,{front:.66,sweep:()=>.55}),
+  'Pendek acak':g=>fan(g,{n:20,front:.55,sweep:()=>.2,mess:.7,flare:.1,thick:.15}),
+  'Bowl cut':g=>fan(g,{n:24,front:.34,side:.08,back:-.35,thick:.17}),
+  'Layer acak':g=>{fan(g,{front:.45,side:-.05,mess:.6,lift:.08,flare:.08});fan(g,{n:11,front:.85,side:.55,back:.2,mess:.8,lift:.14,thick:.13});},
+  'Belah samping':g=>fan(g,{front:.45,sweep:a=>a>-.55?.75:-.6,lift:.08}),
+  'Spiky':g=>{scalp(g,1.05);
+    for(let i=0;i<34;i++){const az=i*2.39996,el=1.5-i/34*.95,a=Math.atan2(Math.sin(az),Math.cos(az));
+      if(Math.abs(a)<1&&el<.8)continue;
+      lock(g,[[a,el-.12,1],[a+.08,el+.05,1.2],[a+.2,el+.2,1.42+rnd(i)*.15]],.16);}},
+  'Keriting pria':g=>{scalp(g,1.045);
+    for(let i=0;i<70;i++){const az=i*2.39996,el=Math.asin(1-i/70*.75),a=Math.atan2(Math.sin(az),Math.cos(az));
+      if((Math.abs(a)<1.1&&el<.62)||(hatOn&&el>.5))continue;
+      const at=sph([a,el,1.14]),t=mesh(new THREE.TorusGeometry(.15,.115,8,14,5.2),M.hair,g,at.x,at.y,at.z);
+      t.lookAt(at.clone().multiplyScalar(2));t.rotateZ(i);}},
+  'Medium tengah':g=>fan(g,{front:.55,side:-.4,back:-.6,sweep:a=>a>0?.7:-.7,lift:.1,flare:.08,thick:.19}),
+  'Panjang layer':g=>{fan(g,{front:.55,side:-.75,back:-.9,sweep:a=>a>0?.55:-.55,lift:.1,flare:.16,thick:.19});
+    fan(g,{n:12,front:.75,side:-.1,back:-.3,sweep:a=>a>0?.6:-.6,lift:.13,thick:.14});},
+  'Mullet':g=>{fan(g,{front:.5,side:.1,back:-.55,sweep:a=>a>0?.3:-.3,mess:.3,lift:.08});
+    for(let i=0;i<8;i++){const az=Math.PI-1.2+i*.34;lock(g,[[az,.1,1.02],[az,-.55,1.18],[az+(az>Math.PI?.15:-.15),-1.05,1.22]],.17);}},
+  'Messy wavy':g=>fan(g,{n:20,front:.5,side:-.45,back:-.65,sweep:a=>a>0?.4:-.4,wave:.28,mess:.5,lift:.1,flare:.14}),
+  'Slick back':slick,
+  'Ponytail':g=>{slick(g);if(hatOn)return;const at=sph([Math.PI,1.15,1.32]);ball(.27,M.hair,g,at.x,at.y,at.z);
+    for(let i=0;i<5;i++)lock(g,[[Math.PI,1.15,1.3],[Math.PI+(i-2)*.3,1.3,1.62],[Math.PI+(i-2)*.45,.9,1.5]],.12);},
+  'Buzz cut':g=>scalp(g,1.016),
+  'Botak':null
+};
 const headwear={
+  ...maleHair,
   'Bob':g=>shell(1.08,1.05,.65,M.hair,g),
   'Cepol':g=>{shell(1.07,1.15,.72,M.hair,g);for(const s of[-1,1])ball(.38,M.hair,g,s*.82,.82,-.1);},
   'Kuncir':g=>{shell(1.07,1.12,.7,M.hair,g);for(const s of[-1,1]){ball(.14,M.acc,g,s*1.05,.1,-.1);
     ball(.32,M.hair,g,s*1.22,-.35,-.1,[1,1.6,1]);}},
-  'Pendek':g=>shell(1.05,1.3,.6,M.hair,g),
-  'Jambul':g=>{shell(1.05,1.3,.55,M.hair,g);
-    [[-.42,.78,.55,.2],[-.18,.9,.56,.27],[.1,.95,.55,.3],[.36,.88,.52,.24]].forEach(([x,y,z,r])=>ball(r,M.hair,g,x,y,z,[1,.9,.85]));},
   'Panjang':g=>{hair(g);mesh(new THREE.CylinderGeometry(1.06,1.18,1.55,40,1,true,1.42,3.44),M.hair,g,0,-.75,0);},
   'Kepang':g=>{hair(g);for(const s of[-1,1]){for(let i=0;i<7;i++)
       ball(.24-i*.018,M.hair,g,s*(.98+i*.03)+(i%2?.05:-.05),-.3-i*.22,.2+i*.035,[1,.85,1]);
@@ -171,6 +234,7 @@ function shape(){
   swap('kaki',legs,g=>{for(const s of[-1,1]){const x=s*.24*W;
     cap(.17,Math.max(.05,A.hip-.3),pant?M.pants:M.skin,g,x,(A.hip+.15)/2,0);ball(.22,M.dark,g,x,.13,.08,[1,.65,1.35]);}});
   swap('baju',inner,outfits[me.outfit]);
+  swap('telinga',head,me.male?g=>{for(const e of[-1,1])ball(.19,M.skin,g,e*1.07,-.16,0,[.6,1,.8]);}:null);
   swap('usia',head,me.age==='Lansia'?aged:null);
 }
 function face(n){
@@ -180,6 +244,11 @@ function face(n){
 
 // UI
 const panel=document.getElementById('panel'),groups=[];
+function byGender(){
+  const btns=[...panel.querySelectorAll('[data-k="Kepala"] button')];if(!btns.length)return;
+  for(const b of btns)b.hidden=(b.textContent in maleHair)!==me.male;
+  if((me.hair in maleHair)!==me.male)btns.find(b=>b.textContent===(me.male?'Pendek rapi':'Kerudung')).click();
+}
 function row(label,names,apply,start,colors){
   const d=document.createElement('div');d.className='row';d.innerHTML=`<b>${label}</b>`;panel.appendChild(d);d.dataset.k=label;
   const btns=names.map(n=>{const b=document.createElement('button');
@@ -188,13 +257,15 @@ function row(label,names,apply,start,colors){
   btns[start].click();groups.push(btns);
 }
 row('Umur',Object.keys(AGE),n=>{me.age=n;shape();},0);
-row('Gender',['Perempuan','Laki-laki'],n=>{me.male=n==='Laki-laki';shape();},0);
-row('Kepala',Object.keys(headwear),n=>swap('kepala',head,headwear[n]),Object.keys(headwear).indexOf('Kerudung'));
+row('Gender',['Perempuan','Laki-laki'],n=>{me.male=n==='Laki-laki';shape();byGender();},0);
+row('Kepala',Object.keys(headwear),n=>{me.hair=n;swap('kepala',head,headwear[n]);},Object.keys(headwear).indexOf('Kerudung'));
 row('Baju',Object.keys(outfits),n=>{me.outfit=n;shape();},1);
-row('Topi',Object.keys(hats),n=>swap('topi',head,hats[n]),0);
+row('Topi',Object.keys(hats),n=>{hatOn=!['Tanpa','Pita'].includes(n);swap('topi',head,hats[n]);
+  if(me.hair)swap('kepala',head,headwear[me.hair]);},0);
 row('Kumis',Object.keys(beards),n=>swap('kumis',head,beards[n]),0);
 row('Kacamata',Object.keys(glasses),n=>swap('kacamata',head,glasses[n]),0);
 row('Ekspresi',['Senyum','Senang','Kaget'],face,0);
+byGender();
 const color=m=>c=>m.color.set(c);
 row('Warna baju',['#e86a92','#6c63b5','#3f9d8f','#f2a541','#40455a'],color(M.cloth),0,true);
 row('Warna aksen',['#8fb8de','#f4c7d3','#a8c69f','#f6e3b4','#5b4b6e'],color(M.acc),0,true);
@@ -202,11 +273,11 @@ row('Rambut',['#4a2f27','#1f1b24','#c4813f','#d9668a','#b9b6bd'],color(M.hair),0
 
 // preset NPC: umur, gender, kepala, baju, topi, kumis, kacamata, warna baju, aksen, rambut
 const NPC={
-  'Anak SD':['Anak','Laki-laki','Jambul','Kemeja','Tanpa','Polos','Tanpa',4,3,1],
+  'Anak SD':['Anak','Laki-laki','Pendek acak','Kemeja','Tanpa','Polos','Tanpa',4,3,1],
   'Mahasiswi':['Remaja','Perempuan','Pashmina','Kemeja','Tanpa','Polos','Bulat',2,1,0],
   'Bu Guru':['Dewasa','Perempuan','Segi empat','Gamis','Tanpa','Polos','Kotak',1,4,0],
-  'Pak Ustadz':['Dewasa','Laki-laki','Pendek','Koko','Peci','Janggut','Tanpa',2,3,1],
-  'Pak Kantor':['Dewasa','Laki-laki','Pendek','Jas','Tanpa','Kumis','Kotak',4,0,1],
+  'Pak Ustadz':['Dewasa','Laki-laki','Pendek rapi','Koko','Peci','Janggut','Tanpa',2,3,1],
+  'Pak Kantor':['Dewasa','Laki-laki','Belah samping','Jas','Tanpa','Kumis','Kotak',4,0,1],
   'Nenek':['Lansia','Perempuan','Khimar','Gamis','Tanpa','Polos','Bulat',3,2,4],
   'Kakek':['Lansia','Laki-laki','Botak','Koko','Peci','Janggut','Bulat',4,3,4]};
 const keys=['Umur','Gender','Kepala','Baju','Topi','Kumis','Kacamata','Warna baju','Warna aksen','Rambut'];
@@ -218,7 +289,7 @@ const any=a=>a[Math.random()*a.length|0];
 function random(){
   const male=Math.random()<.5;
   [any(Object.keys(AGE)),male?'Laki-laki':'Perempuan',
-   any(male?['Pendek','Jambul','Keriting','Botak']:['Bob','Cepol','Kuncir','Panjang','Kepang','Keriting','Kerudung','Pashmina','Segi empat','Khimar']),
+   any(male?Object.keys(maleHair):['Bob','Cepol','Kuncir','Panjang','Kepang','Keriting','Kerudung','Pashmina','Segi empat','Khimar']),
    any(male?['Kaos','Kemeja','Koko','Jas']:['Dress','Gamis','Kaos','Overall','Kemeja']),
    any(male?['Tanpa','Peci','Topi pet']:['Tanpa','Tanpa','Pita']),'Polos',any(['Tanpa','Bulat','Kotak']),
    Math.random()*5|0,Math.random()*5|0,Math.random()*4|0].forEach((v,i)=>pick(keys[i],v));

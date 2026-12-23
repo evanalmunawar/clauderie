@@ -34,6 +34,14 @@ Laki-laki: `W = w * 1.12`, lengan sedikit lebih panjang, mata × 0.9, rona pipi 
 - **Kacamata:** lensa torus di z 1.1 + gagang `tube` ke arah telinga.
 - **Lansia:** alis putih dan garis senyum, plus warna rambut abu-abu di preset.
 
+## Rambut pria: sistem helai
+- Koordinat `[azimut, elevasi, radius]`; azimut 0 = depan.
+- `scalp(g, r)`: lapisan dasar mengikuti garis rambut (dahi, cambang, belakang telinga, tengkuk). Jangan pakai `shell()` untuk rambut pendek: dari samping turun sampai rahang.
+- `lock(g, titik, tebal)`: tabung yang meruncing ke ujung. Ini yang memberi bentuk layer dan helai.
+- `fan(g, {front, side, back, sweep, lift, thick, mess, wave, flare})`: helai menyebar dari ubun-ubun. Model baru biasanya cukup mengubah parameternya.
+- Saat bertopi (`hatOn`), bagian helai di atas elevasi 0.55 dibuang supaya tidak tembus.
+- Telinga hanya ditampilkan untuk laki-laki.
+
 ## Batasan yang diketahui
 - Lengan tidak punya siku, kaki belum bisa berjalan.
 - Baju lebar bisa ditembus lengan saat melambai.
