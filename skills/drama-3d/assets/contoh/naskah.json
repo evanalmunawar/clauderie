@@ -1,0 +1,64 @@
+{
+ "judul": "Hujan di Kopi Sari",
+ "pemeran": {
+  "Sari": {
+   "gaya": "perempuan muda, pemilik warung, ceria"
+  },
+  "Dimas": {
+   "gaya": "laki-laki muda, tenang, hangat"
+  }
+ },
+ "adegan": [
+  {
+   "id": "warung",
+   "suasana": "hujan",
+   "musik": "santai",
+   "isi": [
+    {
+     "sfx": "petir"
+    },
+    {
+     "siapa": "Sari",
+     "teks": "Hujannya deras banget. Warung kopi kita sepi, Mas.",
+     "ekspresi": "cemas, pelan, menghela napas"
+    },
+    {
+     "siapa": "Dimas",
+     "teks": "Tenang. Hujan begini, orang justru cari yang hangat.",
+     "ekspresi": "santai, meyakinkan"
+    },
+    {
+     "sfx": "pecah",
+     "jeda": 0.9
+    },
+    {
+     "siapa": "Sari",
+     "teks": "Aduh! Gelasnya jatuh!",
+     "ekspresi": "kaget, suara meninggi"
+    },
+    {
+     "siapa": "Dimas",
+     "teks": "Nah, itu juga biaya. Ayo kita hitung.",
+     "ekspresi": "tersenyum, bersemangat"
+    }
+   ]
+  },
+  {
+   "id": "papan",
+   "suasana": "hujan",
+   "musik": "santai",
+   "isi": [
+    {
+     "siapa": "Dimas",
+     "teks": "Modal satu gelas kopi tiga ribu. Dijual delapan ribu.",
+     "ekspresi": "menjelaskan, pelan dan jelas"
+    },
+    {
+     "siapa": "Sari",
+     "teks": "Berarti untungnya lima ribu per gelas!",
+     "ekspresi": "senang, girang"
+    }
+   ]
+  }
+ ]
+}
