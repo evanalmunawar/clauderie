@@ -44,4 +44,10 @@ if fsn.exists():
   f.pasang(g); }
 '''
     js = js.replace(tanda, fsn.read_text(encoding='utf-8') + pasang + tanda, 1)
+# aksi opsional: dipasang paling akhir, sesudah baju dan aksesori jadi
+act = Path(__file__).resolve().parents[2] / 'threejs-character-action/assets/action.js'
+if act.exists():
+    tanda = 'shadow.removeFromParent();'
+    js = js.replace(tanda, act.read_text(encoding='utf-8') + 'const gerak = buatAksi(); gerak.segarkan();\n' + tanda, 1)
+    js = js.replace('return {group: chibi, head,', 'return {group: chibi, head, aksi: gerak.setel,', 1)
 Path(sys.argv[1]).write_text(js, encoding='utf-8')

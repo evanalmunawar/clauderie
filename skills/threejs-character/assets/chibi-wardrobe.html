@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lemari Chibi</title>
-<meta name="claude:search" content="Karakter chibi 3D yang bisa didandani: ganti kerudung, rambut, topi, kacamata, baju, warna, dan ekspresi, lalu putar, lambai, atau lompat. Gaya mainan imut, dibuat dengan three.js.">
+<meta name="claude:search" content="Karakter chibi 3D yang bisa didandani: ganti kerudung, rambut, topi, kacamata, baju, warna, dan ekspresi, lalu putar. Gaya mainan imut, dibuat dengan three.js.">
 <style>
 :root{--bg:#fdf1f4;--card:#fff;--ink:#3b2a3a;--on:#c9557a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1720;--card:#2a222f;--ink:#f4e8f0}}
@@ -349,18 +349,18 @@ function random(){
   pick('Warna baju',Math.random()*5|0);pick('Warna aksen',Math.random()*9|0);
   pick('Rambut',me.age==='Lansia'?4:Math.random()*3|0);
 }
-let jump=0,jv=0,wave=0,yaw=0,lx=0,ly=0,down=null,t=0;
+// GERAK
+let yaw=0,lx=0,ly=0,down=null,t=0;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const act=document.createElement('div');act.className='row';panel.prepend(act);
-for(const[n,fn]of[['👋 Lambai',()=>wave=1.8],['⤴ Lompat',()=>{if(jump===0)jv=5;}],
-  ['🎲 Acak NPC',random]]){
+for(const[n,fn]of[['🎲 Acak NPC',random]]){
   const b=document.createElement('button');b.textContent=n;b.onclick=fn;act.appendChild(b);}
 const el=renderer.domElement;
 el.onpointerdown=e=>{down={x:e.clientX,last:e.clientX};el.setPointerCapture(e.pointerId);};
 el.onpointermove=e=>{const r=el.getBoundingClientRect();
   lx=(e.clientX-r.left)/r.width*2-1;ly=(e.clientY-r.top)/r.height*2-1;
   if(down){yaw+=(e.clientX-down.last)*.01;down.last=e.clientX;}};
-el.onpointerup=e=>{if(down&&Math.abs(e.clientX-down.x)<6)wave=1.8;down=null;};
+el.onpointerup=()=>down=null;
 el.onpointercancel=()=>down=null;
 
 new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
@@ -373,15 +373,11 @@ const damp=THREE.MathUtils.damp,timer=new THREE.Timer();timer.connect(document);
 renderer.setAnimationLoop(time=>{
   timer.update(time);const dt=Math.min(timer.getDelta(),1/30),m=still.matches?0:1;t+=dt;
   chibi.rotation.y=damp(chibi.rotation.y,yaw,10,dt);
-  if(jump>0||jv>0){jv-=14*dt;jump=Math.max(0,jump+jv*dt);if(jump===0)jv=0;}
-  chibi.position.y=jump;shadow.scale.setScalar(1-Math.min(jump,1)*.35);
   const breath=Math.sin(t*2.4)*.018*m;
   torso.scale.set(W,A.ty*(1+breath),W);
   head.rotation.y=damp(head.rotation.y,lx*.45,6,dt);
   head.rotation.x=damp(head.rotation.x,ly*.18,6,dt);
   head.rotation.z=Math.sin(t*1.2)*.035*m;
-  wave=Math.max(0,wave-dt);
-  arms[1].rotation.z=damp(arms[1].rotation.z,wave?2.4+Math.sin(t*14)*.3:.5,12,dt);
   const blink=m&&t%3.6<.12?.12:1;
   for(const e of eyes)e.open.scale.y=blink;
   renderer.render(scene,camera);

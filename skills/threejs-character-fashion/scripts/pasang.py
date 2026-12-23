@@ -9,7 +9,7 @@ if aks.exists():
     subprocess.run([sys.executable, str(aks), str(out)], check=True)
     html, tanda = out.read_text(encoding='utf-8'), 'const aks=buatAksesoris()'
 else:
-    html, tanda = (S / 'threejs-character/assets/chibi-wardrobe.html').read_text(encoding='utf-8'), 'let jump=0'
+    html, tanda = (S / 'threejs-character/assets/chibi-wardrobe.html').read_text(encoding='utf-8'), '// GERAK'
 js = (S / 'threejs-character-fashion/assets/fashion.js').read_text(encoding='utf-8')
 ui = (S / 'threejs-character-fashion/assets/ui.js').read_text(encoding='utf-8')
 for t in ('// UI', tanda):

@@ -14,7 +14,7 @@ for(const [k,n] of [['dasi','Dasi'],['jam','Jam tangan'],['jepit','Jepit rambut'
 // tombol lain mengubah model; klik naik ke panel sesudahnya, lalu aksesori dipasang ulang
 panel.addEventListener('click',()=>aks.pasang(pakai));
 '''
-for tanda in ('// UI', 'let jump=0'):
+for tanda in ('// UI', '// GERAK'):
     if tanda not in html: sys.exit(f'penanda "{tanda}" tidak ada di chibi-wardrobe.html')
-html = html.replace('// UI', js + '\n// UI', 1).replace('let jump=0', ui + 'let jump=0', 1)
+html = html.replace('// UI', js + '\n// UI', 1).replace('// GERAK', ui + '// GERAK', 1)
 Path(sys.argv[1]).write_text(html, encoding='utf-8')

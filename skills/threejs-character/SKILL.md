@@ -30,6 +30,8 @@ Gaya lain (realistis, anime detail, model glTF) di luar cakupan skill ini.
 
 Demo ini untuk **satu** karakter: material dan `slot` bersifat global. Untuk beberapa karakter, bungkus jadi `createCharacter(config)` yang punya `slot` dan material warnanya sendiri, lalu kembalikan `{group, update(dt), dispose()}`. Geometry yang sama sebaiknya di-cache. Satu karakter bisa puluhan sampai ratusan mesh (keriting paling berat), jadi untuk kerumunan gabungkan geometry per material dan cek `renderer.info.render.calls`.
 
+Gerakan badan (jalan, duduk, lambai, dan lainnya) ada di skill `threejs-character-action`.
+
 Gerak (damping, delta time, reduced motion): ikuti skill `threejs-motion` kalau terpasang.
 
 ## Banyak pemeran untuk video (drama-3d)

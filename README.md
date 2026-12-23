@@ -25,6 +25,7 @@ Repo ini akan terus bertambah skill-nya seiring waktu, nggak cuma soal desain â€
 | [`threejs-character`](skills/threejs-character/SKILL.md) | Saat membuat karakter/NPC 3D gaya chibi â€” varian umur dan gender, rambut, kerudung, baju, aksesori, dan ekspresi. |
 | [`threejs-character-aksesoris`](skills/threejs-character-aksesoris/SKILL.md) | Saat menambah dasi, jam tangan, atau jepit rambut yang menempel rapi pada karakter. |
 | [`threejs-character-fashion`](skills/threejs-character-fashion/SKILL.md) | Saat mengganti atasan, celana, rok, outer, sepatu, bentuk kepala, atau paket outfit karakter. |
+| [`threejs-character-action`](skills/threejs-character-action/SKILL.md) | Saat karakter perlu bergerak: jalan, lari, lompat, duduk, berbaring, jatuh, nangis, ketawa, dan lainnya. |
 | [`drama-3d`](skills/drama-3d/SKILL.md) | Peta: membuat video drama/cerita 3D (MP4), mengatur skill di bawah. |
 | [`naskah-drama-3d`](skills/naskah-drama-3d/SKILL.md) | Naskah dan dialog multi-pemeran. |
 | [`set-drama-3d`](skills/set-drama-3d/SKILL.md) | Tempat, cuaca, dan kamera. |
