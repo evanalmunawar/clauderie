@@ -28,6 +28,8 @@ Repo ini akan terus bertambah skill-nya seiring waktu, nggak cuma soal desain �
 | [`threejs-character-action`](skills/threejs-character-action/SKILL.md) | Saat karakter perlu bergerak: jalan, lari, lompat, duduk, berbaring, jatuh, nangis, ketawa, dan lainnya. |
 | [`threejs-building-props`](skills/threejs-building-props/SKILL.md) | Saat menambah pohon, tanaman, tempat sampah, bangku, halte, tiang listrik, pos ronda, gerobak, atau pagar. |
 | [`threejs-building-interior`](skills/threejs-building-interior/SKILL.md) | Saat membuat perabot rumah atau ruangan: ruang tamu, kamar tidur, dapur, kamar mandi. |
+| [`threejs-building-vehicle`](skills/threejs-building-vehicle/SKILL.md) | Saat membuat motor, sepeda, mobil, becak, bajaj, bus, truk, atau lalu lintas. |
+| [`threejs-building-world`](skills/threejs-building-world/SKILL.md) | Saat merakit kampung atau kota dari bangunan, jalan, benda, dan karakter. |
 | [`threejs-building-street`](skills/threejs-building-street/SKILL.md) | Saat membuat jalan 3D: kota, taman, desa, rusak, tol, gerbang tol, layang, bawah tanah, tikungan, persimpangan, rel kereta. |
 | [`threejs-building`](skills/threejs-building/SKILL.md) | Saat membuat bangunan 3D gaya mainan: rumah, warung, ruko, sekolah, masjid, rumah sakit, apartemen. |
 | [`drama-3d`](skills/drama-3d/SKILL.md) | Peta: membuat video drama/cerita 3D (MP4), mengatur skill di bawah. |
@@ -125,6 +127,14 @@ Sistem plugin di atas khusus Claude Code. Di claude.ai, upload isi salah satu fo
 │   │   ├── assets/
 │   │   └── scripts/
 │   ├── threejs-building-street/
+│   │   ├── SKILL.md
+│   │   ├── assets/
+│   │   └── scripts/
+│   ├── threejs-building-vehicle/
+│   │   ├── SKILL.md
+│   │   ├── assets/
+│   │   └── scripts/
+│   ├── threejs-building-world/
 │   │   ├── SKILL.md
 │   │   ├── assets/
 │   │   └── scripts/

@@ -1,5 +1,6 @@
 // Perabot gaya mainan. Satuan = karakter chibi (tinggi ±3,7). Dasar y=0, muka ke +z.
 // Tiap perabot memakai a.box / a.tab / a.bola / a.kon (warna, x, y, z, lebar, tinggi, dalam, ry, rz).
+// Bagian berputar: a.putar(x, y, z, radianPerDetik, b => {...}), koordinat di dalamnya relatif ke poros.
 const kaki = (a, w, d, t, warna = '#6e4326') => { for (const x of [-1, 1]) for (const z of [-1, 1]) a.box(warna, x*(w/2 - .15), t/2, z*(d/2 - .15), .18, t, .18); };
 const kursiMakan = (a, x, z, s) => { // s: arah sandaran (+1 di sisi z+)
   a.box('#a86b3c', x, .95, z, 1.1, .16, 1.1); a.box('#a86b3c', x, 1.85, z + s*.5, 1.1, .9, .12);
@@ -20,12 +21,13 @@ const PERABOT = {
   'Karpet'(a) { a.box('#c0503f', 0, .04, 0, 6, .08, 4); a.box('#f3d9b1', 0, .09, 0, 5.3, .04, 3.3); a.box('#c0503f', 0, .12, 0, 4.4, .03, 2.4); },
   'Lampu Berdiri'(a) { a.tab('#3c434a', 0, .08, 0, 1, .16, 1); a.tab('#3c434a', 0, 1.9, 0, .1, 3.7, .1); a.kon('#ffe3a0', 0, 3.9, 0, 1.4, 1, 1.4); },
   'Jam Dinding'(a) { // menempel di dinding
-    a.bola('#6e4326', 0, 5.3, 0, 1.3, 1.3, .15); a.bola('#fffaf0', 0, 5.3, .06, 1.05, 1.05, .12); a.box('#22262a', 0, 5.48, .15, .07, .4, .03); a.box('#22262a', .14, 5.3, .15, .3, .07, .03);
+    a.bola('#6e4326', 0, 5.3, 0, 1.3, 1.3, .15); a.bola('#fffaf0', 0, 5.3, .06, 1.05, 1.05, .12); a.putar(0, 5.3, .15, -.6, b => b.box('#22262a', 0, .2, 0, .06, .42, .02));
+    a.putar(0, 5.3, .18, -.05, b => b.box('#22262a', .13, 0, 0, .3, .08, .02));
   },
   'Kipas Angin'(a) {
     a.tab('#e9edf0', 0, .1, 0, 1.2, .2, 1.2); a.tab('#8d969e', 0, 1.5, 0, .12, 2.8, .12); a.bola('#dfe6ea', 0, 3.1, 0, 1.5, 1.5, .3);
-    for (let i = 0; i < 3; i++) { const s = i*Math.PI*2/3; a.bola('#4fa3d1', Math.cos(s)*.33, 3.1 + Math.sin(s)*.33, .17, .65, .3, .08, 0, s); }
-    a.bola('#e9edf0', 0, 3.1, .22, .25, .25, .2);
+    a.putar(0, 3.1, .2, 9, b => { for (let i = 0; i < 3; i++) { const s = i*Math.PI*2/3; b.bola('#4fa3d1', Math.cos(s)*.33, Math.sin(s)*.33, 0, .65, .3, .08, 0, s); } });
+    a.bola('#e9edf0', 0, 3.1, .27, .25, .25, .2);
   },
   // kamar tidur
   'Kasur'(a) {
@@ -43,6 +45,15 @@ const PERABOT = {
     a.box('#c98d55', 0, 1.8, 0, 3, .16, 1.4); kaki(a, 3, 1.4, 1.75);
     for (let i = 0; i < 4; i++) a.box(['#e8554e', '#3f7d8c', '#f2b134', '#7bb04a'][i], -1.2 + i*.22, 2.25, -.35, .18, .75, .55);
     a.box('#22262a', .5, 1.92, 0, 1.1, .08, .7); a.box('#5fa8d3', .5, 2.3, -.4, 1.1, .75, .08); kursiMakan(a, .4, 1.4, 1);
+  },
+  'Komputer'(a) {
+    a.box('#4a3a30', 0, 1.8, 0, 3.6, .16, 1.6); kaki(a, 3.6, 1.6, 1.75, '#22262a');
+    a.box('#22262a', -.45, 2.85, -.4, 2, 1.3, .14); a.box('#5fd0e8', -.45, 2.85, -.32, 1.8, 1.1, .03); // monitor
+    a.box('#22262a', -.45, 2.1, -.45, .2, .5, .14); a.box('#22262a', -.45, 1.91, -.4, .9, .06, .5);
+    a.box('#33393f', -.5, 1.93, .4, 1.4, .1, .5); a.box('#8fd0f0', -.5, 1.99, .4, 1.25, .02, .36); a.box('#22262a', .55, 1.95, .4, .25, .14, .38); // keyboard, mouse
+    a.box('#2b2f36', 1.25, 2.65, -.15, .9, 1.55, 1.1); a.box('#12151a', 1.25, 2.65, .41, .74, 1.38, .03); // casing
+    for (const y of [3, 2.3]) a.putar(1.25, y, .46, 11, b => { for (let i = 0; i < 4; i++) b.box('#ff4fa3', Math.cos(i*Math.PI/2)*.15, Math.sin(i*Math.PI/2)*.15, 0, .26, .11, .02, 0, i*Math.PI/2 + .4); b.bola('#e9edf0', 0, 0, .02, .12, .12, .05); });
+    kursiMakan(a, -.4, 1.5, 1);
   },
   'Cermin'(a) { a.box('#6e4326', 0, 2.6, 0, 1.7, 4, .14); a.box('#cfeaf5', 0, 2.6, .09, 1.4, 3.7, .04); a.box('#ffffff', -.3, 3.3, .12, .12, 1.6, .02, 0, -.5); },
   // dapur & makan
@@ -94,7 +105,7 @@ const RUANGAN = {
   'Ruang Tamu': {lantai:'#c99a6b', dinding:'#f3e3c3', isi:[['TV', 0, -4.8], ['Karpet', 0, .2], ['Meja Tamu', 0, .2], ['Sofa', 0, 3.4, 2*Q],
     ['Lampu Berdiri', -5.7, -4.3], ['Kipas Angin', 5, -3.8, -.5], ['Jam Dinding', 3.8, -5.35]]},
   'Kamar Tidur': {lantai:'#b98a62', dinding:'#cfe0f2', isi:[['Kasur', -.8, -2.7], ['Nakas', -3.5, -4.7], ['Lemari', 4.6, -4.7],
-    ['Meja Belajar', -6.1, 1.2, Q], ['Cermin', -6.85, -2.4, Q], ['Karpet', 2.3, 2]]},
+    ['Meja Belajar', -6.1, 0, Q], ['Komputer', -6, 3.5, Q], ['Cermin', -6.85, -2.4, Q], ['Karpet', 2.3, 2]]},
   'Dapur': {lantai:'#d8d0c0', dinding:'#ffe1b8', isi:[['Kompor Gas', -4.4, -4.7], ['Wastafel', 0, -4.7], ['Rice Cooker', 2.4, -4.8], ['Kulkas', 5.2, -4.6],
     ['Dispenser Galon', -6.3, -1.5, Q], ['Meja Makan', .8, 1.2]]},
   'Kamar Mandi': {lantai:'#9fc9cf', dinding:'#dff1f2', isi:[['Bak Mandi', -5.4, -4.2], ['Ember', -3.3, -4.5], ['Kloset Jongkok', -.6, -3.6],
@@ -105,6 +116,7 @@ function penyusun(THREE) {
   const group = new THREE.Group(), antre = new Map(), warna = {}, o = new THREE.Object3D();
   const geo = {box:new THREE.BoxGeometry(1, 1, 1), tab:new THREE.CylinderGeometry(.5, .5, 1, 18),
     bola:new THREE.SphereGeometry(.5, 18, 12), kon:new THREE.ConeGeometry(.5, 1, 18)};
+  const rotor = [];
   return {
     taruh(nama, X = 0, Z = 0, putar = 0) {
       const c = Math.cos(putar), n = Math.sin(putar);
@@ -114,7 +126,17 @@ function penyusun(THREE) {
         if (!antre.has(b + h)) antre.set(b + h, {b, h, list:[]});
         antre.get(b + h).list.push(o.matrix.clone());
       };
-      PERABOT[nama]({box:alat('box'), tab:alat('tab'), bola:alat('bola'), kon:alat('kon')});
+      const poros = (x, y, z, laju, isi) => {
+        const luar = new THREE.Group(), dalam = new THREE.Group();
+        luar.position.set(X + c*x + n*z, y, Z + c*z - n*x); luar.rotation.y = putar; luar.add(dalam); group.add(luar);
+        const bagian = b => (h, px, py, pz, sx, sy, sz, ry = 0, rz = 0) => {
+          warna[h] ||= new THREE.MeshStandardMaterial({color:h, roughness:.8});
+          const m = new THREE.Mesh(geo[b], warna[h]); m.position.set(px, py, pz); m.scale.set(sx, sy, sz); m.rotation.set(0, ry, rz); m.castShadow = true; dalam.add(m);
+        };
+        isi({box:bagian('box'), tab:bagian('tab'), bola:bagian('bola'), kon:bagian('kon')});
+        rotor.push({dalam, laju});
+      };
+      PERABOT[nama]({box:alat('box'), tab:alat('tab'), bola:alat('bola'), kon:alat('kon'), putar:poros});
     },
     taruhKotak(h, x, y, z, w, t, d) {
       warna[h] ||= new THREE.MeshStandardMaterial({color:h, roughness:.9});
@@ -126,7 +148,9 @@ function penyusun(THREE) {
         const im = new THREE.InstancedMesh(geo[b], warna[h], list.length);
         list.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = im.receiveShadow = true; group.add(im);
       }
-      return {group, buang() { group.children.forEach(x => x.dispose()); [...Object.values(geo), ...Object.values(warna)].forEach(x => x.dispose()); group.removeFromParent(); }};
+      return {group,
+        gerak(t) { for (const r of rotor) r.dalam.rotation.z = t*r.laju; }, // t dalam detik
+        buang() { group.traverse(x => x.isInstancedMesh && x.dispose()); [...Object.values(geo), ...Object.values(warna)].forEach(x => x.dispose()); group.removeFromParent(); }};
     },
   };
 }

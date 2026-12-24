@@ -45,6 +45,7 @@ function pilih(nama) {
 }
 const nav = document.querySelector('nav');
 for (const n of [...Object.keys(RUANGAN), 'Semua Perabot']) { const x = document.createElement('button'); x.textContent = n; x.onclick = () => pilih(n); nav.append(x); }
+renderer.setAnimationLoop(ms => { isi.forEach(x => x.gerak(ms/1000)); gambar(); });
 const el = renderer.domElement;
 el.onpointerdown = e => { geser = e.clientX; el.setPointerCapture(e.pointerId); };
 el.onpointermove = e => { if (geser !== null) { yaw -= (e.clientX - geser)*.008; geser = e.clientX; gambar(); } };

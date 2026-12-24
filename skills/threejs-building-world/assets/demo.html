@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kampung</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f5;font-family:sans-serif}
+canvas{display:block;touch-action:none}nav{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:12px}
+button{padding:10px 14px;border:0;border-radius:99px;background:#fff;color:#33261f;cursor:pointer}button[aria-pressed=true]{background:#33261f;color:#fff}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head><body><nav></nav>
+<script type="module">
+import * as THREE from 'three';
+// KAMPUNG
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true}); }
+catch (e) { document.body.textContent = 'Perangkat ini tidak bisa menampilkan 3D (WebGL).'; throw e; }
+const hp = matchMedia('(pointer: coarse)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio, hp ? 1.25 : 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe3f5');
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 600);
+const hemi = new THREE.HemisphereLight('#fff', '#8a7a66', 1.7);
+const sun = new THREE.DirectionalLight('#fff1d8', 1.8); sun.position.set(35, 70, 45); sun.castShadow = true;
+Object.assign(sun.shadow.camera, {left:-55, right:55, top:55, bottom:-55, far:180});
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .08;
+const tanah = new THREE.Mesh(new THREE.CircleGeometry(160, 64), new THREE.MeshStandardMaterial({color:'#a9c97e'}));
+tanah.rotation.x = -Math.PI/2; tanah.position.y = -.05; tanah.receiveShadow = true;
+scene.add(hemi, sun, tanah);
+const kampung = buatKampung(THREE, scene);
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // benda diam: bayangan cukup dihitung sekali
+sun.shadow.mapSize.set(hp ? 1024 : 2048, hp ? 1024 : 2048);
+let yaw = .45, jarak = 120, malam = false, x0 = null, jari = new Map(), cubit = 0;
+function gambar() {
+  camera.position.set(Math.sin(yaw)*jarak*.8, jarak*.6, Math.cos(yaw)*jarak*.8);
+  camera.lookAt(0, 0, 0); renderer.render(scene, camera);
+}
+const nav = document.querySelector('nav');
+const tombol = (teks, aksi) => { const x = document.createElement('button'); x.textContent = teks; x.onclick = () => aksi(x); nav.append(x); };
+const dekat = f => jarak = THREE.MathUtils.clamp(jarak*f, 40, 220);
+tombol('Dekat', () => dekat(.8)); tombol('Jauh', () => dekat(1.25));
+tombol('Malam', x => {
+  malam = !malam; x.setAttribute('aria-pressed', malam);
+  scene.background.set(malam ? '#1d2346' : '#bfe3f5'); hemi.intensity = malam ? .45 : 1.7; sun.intensity = malam ? .25 : 1.8;
+  kampung.malam(malam ? 1 : 0); renderer.shadowMap.needsUpdate = true;
+});
+const el = renderer.domElement;
+el.onpointerdown = e => { jari.set(e.pointerId, e); el.setPointerCapture(e.pointerId); cubit = 0; };
+el.onpointermove = e => {
+  const lama = jari.get(e.pointerId); if (!lama) return;
+  jari.set(e.pointerId, e);
+  if (jari.size === 1) yaw -= (e.clientX - lama.clientX)*.008;
+  else { const [a, b] = [...jari.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (cubit) dekat(cubit/d); cubit = d; }
+};
+el.onpointerup = el.onpointercancel = e => { jari.delete(e.pointerId); cubit = 0; };
+el.onwheel = e => dekat(e.deltaY > 0 ? 1.1 : .9);
+renderer.setAnimationLoop(ms => { kampung.gerak(ms/1000); gambar(); });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); jarak = camera.aspect < 1 ? 180 : 120; });
+dispatchEvent(new Event('resize'));
+</script></body></html>

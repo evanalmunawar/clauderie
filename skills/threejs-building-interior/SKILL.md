@@ -1,6 +1,6 @@
 ---
 name: threejs-building-interior
-description: Perabot rumah tangga dan ruangan diorama 3D gaya mainan three.js — sofa, TV, kasur, lemari, meja, kompor gas, kulkas, dispenser galon, bak mandi, kloset, dan lainnya, plus ruang tamu, kamar tidur, dapur, dan kamar mandi. Pakai setiap kali diminta membuat interior, ruangan, kamar, atau perabot 3D, walau user tidak menyebut "three.js".
+description: Perabot rumah tangga dan ruangan diorama 3D gaya mainan three.js — sofa, TV, kasur, lemari, meja, komputer/PC, kompor gas, kulkas, dispenser galon, bak mandi, kloset, dan lainnya, plus ruang tamu, kamar tidur, dapur, dan kamar mandi. Pakai setiap kali diminta membuat interior, ruangan, kamar, atau perabot 3D, walau user tidak menyebut "three.js".
 ---
 
 # Interior three.js
@@ -17,7 +17,7 @@ const r = buatRuang(THREE, 'Dapur'); scene.add(r.group);
 const s = buatPerabot(THREE, 'Sofa'); scene.add(s.group);
 ```
 
-Keduanya mengembalikan `{group, buang()}`.
+Keduanya mengembalikan `{group, gerak(t), buang()}`. Panggil `gerak(detik)` tiap frame supaya kipas angin, kipas PC, dan jarum jam berputar.
 
 ## Menambah
 
