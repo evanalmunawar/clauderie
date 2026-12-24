@@ -26,7 +26,10 @@ Repo ini akan terus bertambah skill-nya seiring waktu, nggak cuma soal desain �
 | [`threejs-character-aksesoris`](skills/threejs-character-aksesoris/SKILL.md) | Saat menambah topi, kacamata, tas, dasi, jam tangan, atau jepit rambut. |
 | [`threejs-character-fashion`](skills/threejs-character-fashion/SKILL.md) | Saat mengganti atasan, celana, rok, outer, sepatu, kerudung, bentuk kepala, atau paket outfit. |
 | [`threejs-character-action`](skills/threejs-character-action/SKILL.md) | Saat karakter perlu bergerak: jalan, lari, lompat, duduk, berbaring, jatuh, nangis, ketawa, dan lainnya. |
-| [`threejs-building`](skills/threejs-building/SKILL.md) | Saat membuat bangunan 3D gaya mainan: rumah, warung, ruko, sekolah, masjid, apartemen. |
+| [`threejs-building-props`](skills/threejs-building-props/SKILL.md) | Saat menambah pohon, tanaman, tempat sampah, bangku, halte, tiang listrik, pos ronda, gerobak, atau pagar. |
+| [`threejs-building-interior`](skills/threejs-building-interior/SKILL.md) | Saat membuat perabot rumah atau ruangan: ruang tamu, kamar tidur, dapur, kamar mandi. |
+| [`threejs-building-street`](skills/threejs-building-street/SKILL.md) | Saat membuat jalan 3D: kota, taman, desa, rusak, tol, gerbang tol, layang, bawah tanah, tikungan, persimpangan, rel kereta. |
+| [`threejs-building`](skills/threejs-building/SKILL.md) | Saat membuat bangunan 3D gaya mainan: rumah, warung, ruko, sekolah, masjid, rumah sakit, apartemen. |
 | [`drama-3d`](skills/drama-3d/SKILL.md) | Peta: membuat video drama/cerita 3D (MP4), mengatur skill di bawah. |
 | [`naskah-drama-3d`](skills/naskah-drama-3d/SKILL.md) | Naskah dan dialog multi-pemeran. |
 | [`set-drama-3d`](skills/set-drama-3d/SKILL.md) | Tempat, cuaca, dan kamera. |
@@ -110,6 +113,18 @@ Sistem plugin di atas khusus Claude Code. Di claude.ai, upload isi salah satu fo
 │   │   ├── assets/
 │   │   └── scripts/
 │   ├── threejs-building/
+│   │   ├── SKILL.md
+│   │   ├── assets/
+│   │   └── scripts/
+│   ├── threejs-building-props/
+│   │   ├── SKILL.md
+│   │   ├── assets/
+│   │   └── scripts/
+│   ├── threejs-building-interior/
+│   │   ├── SKILL.md
+│   │   ├── assets/
+│   │   └── scripts/
+│   ├── threejs-building-street/
 │   │   ├── SKILL.md
 │   │   ├── assets/
 │   │   └── scripts/

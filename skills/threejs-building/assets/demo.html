@@ -28,12 +28,12 @@ scene.add(hemi, sun, tanah);
 let b, yaw = .5, jarak = 40, malam = false, geser = null;
 function gambar() {
   const h = b.ukuran.tinggi;
-  camera.position.set(Math.sin(yaw)*jarak, h*.5 + jarak*.3, Math.cos(yaw)*jarak);
-  camera.lookAt(0, h*.5 + 1, 0);
+  camera.position.set(Math.sin(yaw)*jarak, h*.5 + jarak*(BANGUNAN[b.nama].depan ? .22 : .3), Math.cos(yaw)*jarak);
+  camera.lookAt(0, BANGUNAN[b.nama].depan ? 1.6 : h*.5 + 1, 0);
   renderer.render(scene, camera);
 }
 function pas() {
-  const m = BANGUNAN[b.nama].menara, lebar = b.ukuran.lebar + (m ? 5.5 : 0), tinggi = b.ukuran.tinggi + (m ? 7 : 0), t = Math.tan(THREE.MathUtils.degToRad(15));
+  const m = BANGUNAN[b.nama].menara, lebar = b.ukuran.lebar + (m ? 5.5 : BANGUNAN[b.nama].depan ? 2 : 0), tinggi = b.ukuran.tinggi + (m ? 7 : BANGUNAN[b.nama].salib ? 8 : 0), t = Math.tan(THREE.MathUtils.degToRad(15));
   jarak = Math.max((tinggi + 11)/2/t, (lebar + 9)/2/(t*camera.aspect));
   gambar();
 }
@@ -56,5 +56,5 @@ el.onpointermove = e => { if (geser !== null) { yaw -= (e.clientX - geser)*.008;
 el.onpointerup = el.onpointercancel = () => geser = null;
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); if (b) pas(); });
 dispatchEvent(new Event('resize'));
-pilih('Rumah');
+pilih('Warung Jajanan');
 </script></body></html>

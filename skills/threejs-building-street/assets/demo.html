@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jalan</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f5;font-family:sans-serif}
+canvas{display:block;touch-action:none}nav{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:12px}
+button{padding:10px 14px;border:0;border-radius:99px;background:#fff;color:#33261f;cursor:pointer}button[aria-pressed=true]{background:#33261f;color:#fff}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head><body><nav></nav>
+<script type="module">
+import * as THREE from 'three';
+// JALAN
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true}); }
+catch (e) { document.body.textContent = 'Perangkat ini tidak bisa menampilkan 3D (WebGL).'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe3f5');
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 500);
+const hemi = new THREE.HemisphereLight('#fff', '#8a7a66', 1.7);
+const sun = new THREE.DirectionalLight('#fff1d8', 1.8); sun.position.set(18, 35, 25); sun.castShadow = true;
+Object.assign(sun.shadow.camera, {left:-45, right:45, top:45, bottom:-45, far:140});
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .05;
+const tanah = new THREE.Mesh(new THREE.CircleGeometry(150, 48), new THREE.MeshStandardMaterial({color:'#a9c97e'}));
+tanah.rotation.x = -Math.PI/2; tanah.receiveShadow = true; tanah.position.y = -.05;
+scene.add(hemi, sun, tanah);
+let b, yaw = .5, jarak = 40, malam = false, geser = null;
+function gambar() {
+  const [px, pz] = b.nama === 'Tikungan' ? [-7, 7] : [0, 0]; // titik tengah potongan
+  camera.position.set(px + Math.sin(yaw)*jarak, jarak*(b.nama === 'Gerbang Tol' ? .28 : .45), pz + Math.cos(yaw)*jarak);
+  camera.lookAt(px, 1, pz);
+  renderer.render(scene, camera);
+}
+function pas() {
+  const t = Math.tan(THREE.MathUtils.degToRad(15));
+  jarak = (b.ukuran.panjang + 8)/2/(t*camera.aspect);
+  jarak = Math.max(64, Math.min(jarak, 200)); if (b.nama === 'Rambu') { jarak = Math.max(30, 15/(t*camera.aspect)); yaw = 0; }
+  gambar();
+}
+function pilih(nama) {
+  b?.buang(); b = buatJalan(THREE, nama); b.malam(malam ? 1 : 0); scene.add(b.group);
+  for (const x of nav.children) x.setAttribute('aria-pressed', x.textContent === nama);
+  palang.hidden = nama !== 'Gerbang Tol'; yaw = nama === 'Gerbang Tol' ? 1.15 : .5; terbuka = false; pas();
+}
+const nav = document.querySelector('nav');
+const tombol = (teks, aksi) => { const x = document.createElement('button'); x.textContent = teks; x.onclick = () => aksi(x); nav.append(x); };
+Object.keys(JALAN).forEach(n => tombol(n, () => pilih(n)));
+tombol('Malam', x => {
+  malam = !malam; x.setAttribute('aria-pressed', malam);
+  scene.background.set(malam ? '#1d2346' : '#bfe3f5'); hemi.intensity = malam ? .4 : 1.7; sun.intensity = malam ? .2 : 1.8;
+  b.malam(malam ? 1 : 0); gambar();
+});
+let terbuka = false;
+tombol('Buka palang', () => { terbuka = !terbuka; b.buka(terbuka ? 1 : 0); gambar(); });
+const palang = nav.lastChild;
+let fase = 0; // ganti lampu merah otomatis
+setInterval(() => { if (!document.hidden && /Per|Kota/.test(b.nama)) { b.fase(++fase); gambar(); } }, 2500);
+const el = renderer.domElement;
+el.onpointerdown = e => { geser = e.clientX; el.setPointerCapture(e.pointerId); };
+el.onpointermove = e => { if (geser !== null) { yaw -= (e.clientX - geser)*.008; geser = e.clientX; gambar(); } };
+el.onpointerup = el.onpointercancel = () => geser = null;
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); if (b) pas(); });
+dispatchEvent(new Event('resize'));
+pilih('Jalan Kota');
+</script></body></html>
